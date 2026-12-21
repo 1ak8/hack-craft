@@ -9,6 +9,7 @@ const Booking = require('../models/Booking');
 const EstimateLog = require('../models/EstimateLog');
 const AuditLog = require('../models/AuditLog');
 const HospitalOverride = require('../models/HospitalOverride');
+const HospitalReview = require('../models/HospitalReview');
 const pricing = require('../services/pricingService');
 const { protect } = require('../middleware/authMiddleware');
 const { authorize } = require('../middleware/roleMiddleware');
@@ -148,6 +149,51 @@ router.get('/benchmark', async (req, res) => {
   const hospitals = pricing.listHospitals({ treatmentId: t.id, roomCategory }, overrides);
   const rows = hospitals.map((h) => ({ id: h.id, name: h.name, city: h.city, category: h.category, categoryName: h.categoryName, estimate: h.estimate, priceIndex: h.priceIndex, flagged: h.flagged }));
   res.json({ success: true, treatment: { id: t.id, name: t.name, group: t.group }, data: rows });
+});
+
+/* -------------------- ML5: REVIEW INTEGRITY MODERATION --------------- */
+router.get('/reviews', async (req, res) => {
+  const { filter = 'flagged' } = req.query;
+  const query = { status: { $ne: 'withdrawn' } };
+  if (filter === 'flagged') query.queueStatus = 'flagged';
+  else if (filter === 'appeals') query['appeal.status'] = 'pending';
+  else if (filter === 'hidden') query.status = 'hidden';
+
+  const rows = await HospitalReview.find(query).sort({ 'screening.anomalyScore': -1, createdAt: -1 }).limit(80).lean();
+  res.json({ success: true, count: rows.length, data: rows });
+});
+
+router.patch('/reviews/:id/moderate', async (req, res) => {
+  const { action, reason = '' } = req.body || {};
+  const rev = await HospitalReview.findById(req.params.id);
+  if (!rev) return res.status(404).json({ success: false, message: 'Review not found' });
+
+  const cleanReason = String(reason || '').slice(0, 300);
+  if (action === 'dismiss') {
+    rev.queueStatus = 'dismissed';
+    rev.status = 'published';
+    rev.moderationHistory.push({ actorId: req.user._id, actorName: req.user.name || 'Admin', action: 'dismissed', reason: cleanReason || 'Flag dismissed after review' });
+  } else if (action === 'hide') {
+    rev.queueStatus = 'actioned';
+    rev.status = 'hidden';
+    rev.moderationHistory.push({ actorId: req.user._id, actorName: req.user.name || 'Admin', action: 'hidden', reason: cleanReason || 'Hidden under review integrity policy' });
+  } else if (action === 'restore') {
+    rev.queueStatus = 'dismissed';
+    rev.status = 'published';
+    if (rev.appeal?.status === 'pending') rev.appeal.status = 'approved';
+    rev.moderationHistory.push({ actorId: req.user._id, actorName: req.user.name || 'Admin', action: 'restored', reason: cleanReason || 'Restored after moderation review' });
+  } else if (action === 'appeal_reject') {
+    rev.appeal.status = 'rejected';
+    rev.queueStatus = 'actioned';
+    rev.status = 'hidden';
+    rev.moderationHistory.push({ actorId: req.user._id, actorName: req.user.name || 'Admin', action: 'appeal_rejected', reason: cleanReason || 'Appeal rejected' });
+  } else {
+    return res.status(400).json({ success: false, message: 'Invalid moderation action' });
+  }
+
+  await rev.save();
+  logAudit(req, 'admin.review.moderated', 'hospital_review', rev._id, { action, hospitalId: rev.hospitalId, status: rev.status });
+  res.json({ success: true, data: rev });
 });
 
 module.exports = router;

@@ -38,6 +38,22 @@ export const triageSymptoms = (body) => api.post('/navigator/assistant/triage', 
 export const verifyClaim = (text) => api.post('/navigator/verify', { text }).then((r) => r.data.data);
 export const askChatbot = (message, history = []) => api.post('/chatbot', { message, history }).then((r) => r.data);
 
+/* ----------------------- ML2 / ML3 / ML4 / ML5 ----------------------- */
+export const assessBudgetRisk = (body) => api.post('/navigator/budget-risk', body).then((r) => r.data.data);
+export const rankHospitalsML4 = (body) => api.post('/navigator/rank-ml4', body).then((r) => r.data.data);
+export const auditBill = (body) => api.post('/navigator/bill-audit', body).then((r) => r.data.data);
+export const getBillAudits = () => api.get('/navigator/bill-audits', fresh).then((r) => r.data.data);
+export const dismissBillFinding = (auditId, findingId, dismissed = true, reason = '') =>
+  api.patch(`/navigator/bill-audits/${auditId}/findings/${findingId}/dismiss`, { dismissed, reason }).then((r) => r.data.data);
+export const importBillToPlan = (auditId, planId) =>
+  api.post(`/navigator/bill-audits/${auditId}/import-to-plan`, { planId }).then((r) => r.data.data);
+
+export const getHospitalReviews = (hospitalId) => api.get(`/navigator/hospitals/${hospitalId}/reviews`, fresh).then((r) => r.data);
+export const submitHospitalReview = (hospitalId, body) => api.post(`/navigator/hospitals/${hospitalId}/reviews`, body).then((r) => r.data.data);
+export const withdrawHospitalReview = (hospitalId, reviewId) => api.delete(`/navigator/hospitals/${hospitalId}/reviews/${reviewId}`).then((r) => r.data);
+export const reportHospitalReview = (reviewId, reason) => api.post(`/navigator/reviews/${reviewId}/report`, { reason }).then((r) => r.data);
+export const appealHospitalReview = (reviewId, reason) => api.post(`/navigator/reviews/${reviewId}/appeal`, { reason }).then((r) => r.data.data);
+
 /* ------------------------------- plans ------------------------------- */
 export const getPlans = () => api.get('/plans', fresh).then((r) => r.data);
 export const getPlan = (id) => api.get(`/plans/${id}`, fresh).then((r) => r.data.data);
@@ -74,3 +90,5 @@ export const adminResetHospital = (id) => api.delete(`/admin/navigator/hospitals
 export const adminClaims = () => api.get('/admin/navigator/claims', fresh).then((r) => r.data.data);
 export const adminAudit = () => api.get('/admin/navigator/audit', fresh).then((r) => r.data.data);
 export const adminEstimates = () => api.get('/admin/navigator/estimates', fresh).then((r) => r.data.data);
+export const adminReviews = (filter = 'flagged') => api.get('/admin/navigator/reviews', { params: { filter }, ...fresh }).then((r) => r.data);
+export const adminModerateReview = (id, action, reason = '') => api.patch(`/admin/navigator/reviews/${id}/moderate`, { action, reason }).then((r) => r.data.data);

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import PageShell, { IndicativeBadge, Spinner, ErrorBox } from '../../components/navigator/PageShell';
+import BudgetRiskCard from '../../components/navigator/BudgetRiskCard';
 import {
   getMeta, getPlans, getPlan, createPlan, updatePlan, deletePlan, generateJourney,
   inr, inrShort, fmtDate, daysFromNow,
@@ -348,6 +349,25 @@ export default function Plans() {
                     );
                   })()}
                 </div>
+
+                {/* ML3: Live Budget Overrun & Funding Gap */}
+                {plan.treatmentId && (
+                  <BudgetRiskCard
+                    treatmentId={plan.treatmentId}
+                    hospitalId={plan.hospitalId || ''}
+                    roomCategory={plan.estimate?.roomCategory || 'general'}
+                    initialBudget={plan.budget || 0}
+                    confirmedActual={computeTotals(plan.items, plan.budget).actual}
+                    onBudgetCommit={async (newBudget) => {
+                      try {
+                        const updated = await updatePlan(plan._id, { budget: newBudget });
+                        setPlan(updated);
+                        setPlans((prev) => prev.map((p) => (p._id === updated._id ? updated : p)));
+                        flash(`Plan budget updated to ${inr(newBudget)}`);
+                      } catch { /* ignore */ }
+                    }}
+                  />
+                )}
 
                 {/* Balanced 2-col Workspace: Journey + Reminders (left) | Expense Items (right) */}
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">

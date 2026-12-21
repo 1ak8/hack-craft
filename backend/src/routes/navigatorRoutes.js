@@ -6,8 +6,13 @@ const HospitalOverride = require('../models/HospitalOverride');
 const DoctorOverride = require('../models/DoctorOverride');
 const EstimateLog = require('../models/EstimateLog');
 const ClaimCheck = require('../models/ClaimCheck');
+const BillAudit = require('../models/BillAudit');
+const HealthPlan = require('../models/HealthPlan');
+const HospitalReview = require('../models/HospitalReview');
 const pricing = require('../services/pricingService');
+const mlEngine = require('../services/mlEngineService');
 const ai = require('../services/aiService');
+const { protect } = require('../middleware/authMiddleware');
 const { logAudit } = require('../utils/audit');
 const { TREATMENTS, TESTS, ROOM_CATEGORIES, CITIES, DATASET_META, DATA_SOURCES } = require('../data/navigatorData');
 
@@ -101,7 +106,7 @@ router.post('/compare', async (req, res) => {
 router.post('/predict', optionalAuth, async (req, res) => {
   try {
     const overrides = await getOverrides();
-    const result = pricing.predict(req.body, overrides);
+    const result = mlEngine.predictWithContributions(req.body, overrides);
     EstimateLog.create({
       user: req.user?._id || null,
       treatmentId: result.treatment.id, treatmentName: result.treatment.name,
@@ -114,6 +119,226 @@ router.post('/predict', optionalAuth, async (req, res) => {
   } catch (e) {
     res.status(e.status || 500).json({ success: false, message: e.message });
   }
+});
+
+/* ------------------------ ML3: BUDGET OVERRUN ------------------------ */
+router.post('/budget-risk', optionalAuth, async (req, res) => {
+  try {
+    const overrides = await getOverrides();
+    const data = mlEngine.assessBudgetRisk(req.body || {}, overrides);
+    res.json({ success: true, data });
+  } catch (e) {
+    res.status(e.status || 500).json({ success: false, message: e.message });
+  }
+});
+
+/* ------------------- ML4: TF-IDF PROVIDER RANKING -------------------- */
+router.post('/rank-ml4', optionalAuth, async (req, res) => {
+  try {
+    const overrides = await getOverrides();
+    const data = mlEngine.rankHospitalsML4(req.body || {}, overrides);
+    res.json({ success: true, data });
+  } catch (e) {
+    res.status(e.status || 500).json({ success: false, message: e.message });
+  }
+});
+
+/* ------------------- ML2: ITEMIZED BILL AUDIT ------------------------ */
+router.post('/bill-audit', optionalAuth, async (req, res) => {
+  try {
+    const audit = mlEngine.auditBill(req.body || {});
+    let saved = null;
+    if (req.user) {
+      saved = await BillAudit.create({ user: req.user._id, ...audit });
+      logAudit(req, 'bill.audited', 'bill_audit', saved._id, {
+        lines: audit.lines.length,
+        findings: audit.findings.length,
+        printedSubtotal: audit.printedSubtotal,
+      });
+    }
+    res.json({ success: true, data: saved ? saved.toObject() : audit });
+  } catch (e) {
+    res.status(e.status || 500).json({ success: false, message: e.message });
+  }
+});
+
+router.get('/bill-audits', protect, async (req, res) => {
+  const rows = await BillAudit.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(25).lean();
+  res.json({ success: true, data: rows });
+});
+
+router.patch('/bill-audits/:id/findings/:findingId/dismiss', protect, async (req, res) => {
+  const doc = await BillAudit.findOne({ _id: req.params.id, user: req.user._id });
+  if (!doc) return res.status(404).json({ success: false, message: 'Bill audit not found' });
+  const finding = doc.findings.id(req.params.findingId);
+  if (!finding) return res.status(404).json({ success: false, message: 'Finding not found' });
+  finding.dismissed = req.body?.dismissed !== false;
+  finding.dismissReason = String(req.body?.reason || '').slice(0, 200);
+  await doc.save();
+  res.json({ success: true, data: doc });
+});
+
+router.post('/bill-audits/:id/import-to-plan', protect, async (req, res) => {
+  const { planId } = req.body || {};
+  const audit = await BillAudit.findOne({ _id: req.params.id, user: req.user._id });
+  if (!audit) return res.status(404).json({ success: false, message: 'Bill audit not found' });
+  const plan = await HealthPlan.findOne({ _id: planId, user: req.user._id });
+  if (!plan) return res.status(404).json({ success: false, message: 'Target plan not found' });
+
+  const auditIdStr = String(audit._id);
+  if (Array.isArray(plan.importedAuditIds) && plan.importedAuditIds.includes(auditIdStr)) {
+    return res.status(409).json({ success: false, message: 'This bill audit has already been imported into that plan' });
+  }
+
+  for (const line of audit.lines) {
+    plan.items.push({
+      label: line.description,
+      category: line.category || 'other',
+      plannedCost: line.expectedTotal || line.printedTotal || 0,
+      actualCost: line.printedTotal || 0,
+      status: 'done',
+      doneAt: new Date(),
+      note: `Imported from bill audit (${audit.title})`,
+    });
+  }
+  plan.importedAuditIds = [...(plan.importedAuditIds || []), auditIdStr];
+  await plan.save();
+  audit.importedToPlanId = plan._id;
+  await audit.save();
+  logAudit(req, 'bill.imported_to_plan', 'plan', plan._id, { auditId: auditIdStr, count: audit.lines.length });
+  res.json({ success: true, data: { plan, importedCount: audit.lines.length } });
+});
+
+/* ------------------- ML5: HOSPITAL REVIEWS & SCREENING --------------- */
+router.get('/hospitals/:id/reviews', optionalAuth, async (req, res) => {
+  const hospId = req.params.id;
+  const rows = await HospitalReview.find({ hospitalId: hospId, status: { $ne: 'withdrawn' } })
+    .sort({ createdAt: -1 })
+    .lean();
+
+  const published = rows.filter((r) => r.status === 'published');
+  const myHidden = req.user ? rows.filter((r) => r.status === 'hidden' && String(r.user) === String(req.user._id)) : [];
+  const count = published.length;
+  const avgRating = count ? Math.round((published.reduce((s, r) => s + r.rating, 0) / count) * 10) / 10 : null;
+
+  const sanitize = (r) => ({
+    _id: r._id,
+    hospitalId: r.hospitalId,
+    authorName: r.authorName,
+    rating: r.rating,
+    title: r.title,
+    comment: r.comment,
+    status: r.status,
+    revision: r.revision,
+    appeal: r.appeal,
+    isMine: req.user ? String(r.user) === String(req.user._id) : false,
+    createdAt: r.createdAt,
+    updatedAt: r.updatedAt,
+  });
+
+  res.json({
+    success: true,
+    summary: { publishedCount: count, avgRating },
+    data: [...published, ...myHidden].map(sanitize),
+  });
+});
+
+router.post('/hospitals/:id/reviews', protect, async (req, res) => {
+  const hospId = req.params.id;
+  const { rating, title = '', comment, language = 'en' } = req.body || {};
+  const rVal = Number(rating);
+  if (!Number.isFinite(rVal) || rVal < 1 || rVal > 5) {
+    return res.status(400).json({ success: false, message: 'Rating must be between 1 and 5' });
+  }
+  if (!comment || String(comment).trim().length < 8) {
+    return res.status(400).json({ success: false, message: 'Review comment must be at least 8 characters' });
+  }
+
+  const hosp = pricing.listHospitals({}, await getOverrides()).find((h) => h.id === hospId);
+  if (!hosp) return res.status(404).json({ success: false, message: 'Hospital not found' });
+
+  const priorReviews = await HospitalReview.find({ status: { $ne: 'withdrawn' } })
+    .sort({ createdAt: -1 })
+    .limit(120)
+    .lean();
+
+  const screen = mlEngine.screenReview({
+    comment: String(comment).trim(),
+    rating: rVal,
+    hospitalId: hospId,
+    userId: req.user._id,
+    priorReviews,
+  });
+
+  let review = await HospitalReview.findOne({ hospitalId: hospId, user: req.user._id, status: { $ne: 'withdrawn' } });
+  if (review) {
+    review.rating = rVal;
+    review.title = String(title).trim().slice(0, 140);
+    review.comment = screen.redactedComment.slice(0, 1500);
+    review.normalizedHash = screen.normalizedHash;
+    review.language = language;
+    review.revision += 1;
+    review.queueStatus = screen.queueStatus;
+    review.screening = screen.screening;
+    if (screen.queueStatus === 'flagged') {
+      review.moderationHistory.push({ actorId: req.user._id, actorName: 'Auto-Screener', action: 'flagged', reason: screen.screening.reasons.join('; ') });
+    }
+    await review.save();
+  } else {
+    review = await HospitalReview.create({
+      user: req.user._id,
+      authorName: req.user.name || 'Patient',
+      hospitalId: hospId,
+      hospitalName: hosp.name,
+      rating: rVal,
+      title: String(title).trim().slice(0, 140),
+      comment: screen.redactedComment.slice(0, 1500),
+      normalizedHash: screen.normalizedHash,
+      language,
+      status: 'published', // never auto-hide solely on anomaly score
+      queueStatus: screen.queueStatus,
+      screening: screen.screening,
+      moderationHistory: screen.queueStatus === 'flagged'
+        ? [{ actorId: req.user._id, actorName: 'Auto-Screener', action: 'flagged', reason: screen.screening.reasons.join('; ') }]
+        : [],
+    });
+  }
+
+  logAudit(req, 'review.submitted', 'hospital_review', review._id, { hospitalId: hospId, rating: rVal, queueStatus: review.queueStatus });
+  res.status(201).json({ success: true, data: review });
+});
+
+router.delete('/hospitals/:id/reviews/:reviewId', protect, async (req, res) => {
+  const rev = await HospitalReview.findOne({ _id: req.params.reviewId, hospitalId: req.params.id, user: req.user._id });
+  if (!rev) return res.status(404).json({ success: false, message: 'Review not found' });
+  rev.status = 'withdrawn';
+  await rev.save();
+  logAudit(req, 'review.withdrawn', 'hospital_review', rev._id, { hospitalId: req.params.id });
+  res.json({ success: true, message: 'Review withdrawn' });
+});
+
+router.post('/reviews/:reviewId/report', protect, async (req, res) => {
+  const rev = await HospitalReview.findById(req.params.reviewId);
+  if (!rev || rev.status === 'withdrawn') return res.status(404).json({ success: false, message: 'Review not found' });
+  const reason = String(req.body?.reason || 'Suspicious or off-topic content').slice(0, 240);
+  if (!rev.reports.some((r) => String(r.user) === String(req.user._id))) {
+    rev.reports.push({ user: req.user._id, reason });
+  }
+  if (rev.queueStatus === 'clean') rev.queueStatus = 'flagged';
+  rev.moderationHistory.push({ actorId: req.user._id, actorName: req.user.name || 'User', action: 'flagged', reason: `User report: ${reason}` });
+  await rev.save();
+  res.json({ success: true, message: 'Reported for moderator review' });
+});
+
+router.post('/reviews/:reviewId/appeal', protect, async (req, res) => {
+  const rev = await HospitalReview.findOne({ _id: req.params.reviewId, user: req.user._id });
+  if (!rev) return res.status(404).json({ success: false, message: 'Review not found' });
+  const reason = String(req.body?.reason || 'Genuine patient visit feedback').slice(0, 400);
+  rev.appeal = { status: 'pending', reason, submittedAt: new Date() };
+  rev.queueStatus = 'flagged';
+  rev.moderationHistory.push({ actorId: req.user._id, actorName: req.user.name || 'Author', action: 'appealed', reason });
+  await rev.save();
+  res.json({ success: true, data: rev });
 });
 
 /* ----------------------------- EMERGENCY ----------------------------- */

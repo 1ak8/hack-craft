@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const HealthPlan = require('../models/HealthPlan');
 const HospitalOverride = require('../models/HospitalOverride');
 const pricing = require('../services/pricingService');
+const mlEngine = require('../services/mlEngineService');
 const ai = require('../services/aiService');
 const { protect } = require('../middleware/authMiddleware');
 const { logAudit } = require('../utils/audit');
@@ -89,6 +90,21 @@ router.post('/', async (req, res) => {
       }
     }
 
+    const finalBudget = Number(budget) || est.range.mid;
+    let budgetRiskSnapshot = undefined;
+    try {
+      const risk = mlEngine.assessBudgetRisk({ treatmentId, hospitalId, cityId, hospitalCategory, roomCategory, age, comorbidities, budget: finalBudget }, overrides);
+      budgetRiskSnapshot = {
+        budget: risk.budget,
+        overrunProbability: risk.overrunProbability,
+        typicalGap: risk.typicalGap,
+        planningBuffer: risk.planningBuffer,
+        p50: risk.quantiles.p50,
+        p90: risk.quantiles.p90,
+        capturedAt: new Date(),
+      };
+    } catch { /* ignore if risk fallback unavailable */ }
+
     const plan = await HealthPlan.create({
       user: req.user._id,
       title: title || `${treatment.name} plan`,
@@ -96,9 +112,9 @@ router.post('/', async (req, res) => {
       hospitalId: hospitalId || '', hospitalName: est.facility?.name || '',
       city: est.facility?.city || est.input.city,
       targetDate: targetDate || undefined,
-      budget: Number(budget) || est.range.mid,
+      budget: finalBudget,
       notes: notes || '',
-      items, reminders, estimate,
+      items, reminders, estimate, budgetRiskSnapshot,
     });
     logAudit(req, 'plan.created', 'plan', plan._id, { treatmentId, budget: plan.budget });
     res.status(201).json({ success: true, data: decorate(plan) });

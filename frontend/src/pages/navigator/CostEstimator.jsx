@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import PageShell, { IndicativeBadge, Spinner, ErrorBox } from '../../components/navigator/PageShell';
+import BudgetRiskCard from '../../components/navigator/BudgetRiskCard';
 import { getMeta, getProfile, getHospital, estimateCost, predictCost, createPlan, inr, inrShort } from '../../services/navigator';
 import { CATEGORY_STYLE } from '../../components/navigator/ui';
 
@@ -297,6 +298,18 @@ export default function CostEstimator() {
                   </div>
                 </div>
 
+                {/* ML3: Interactive Budget Overrun & Funding Gap */}
+                <BudgetRiskCard
+                  treatmentId={result.input.treatmentId}
+                  hospitalId={result.input.hospitalId || ''}
+                  cityId={result.input.cityId}
+                  hospitalCategory={result.input.hospitalCategory}
+                  roomCategory={result.input.roomCategory}
+                  age={result.input.age}
+                  comorbidities={result.input.comorbidities}
+                  initialBudget={result.range.mid}
+                />
+
                 {/* group totals */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {Object.entries(result.groupTotals).map(([g, amt]) => (
@@ -409,20 +422,49 @@ export default function CostEstimator() {
                       </span>
                     </div>
                   </div>
-                  <div className="p-4 flex flex-wrap items-center gap-2 bg-white/70">
-                    <button onClick={runEstimate} className="px-4 py-2.5 rounded-xl bg-teal-700 text-white text-xs font-black hover:bg-teal-800 flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[17px]">calculate</span> See itemised estimate
-                    </button>
-                    <button onClick={() => navigate(`/patient/compare?treatment=${prediction.treatment.id}`)} className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-black hover:bg-slate-50 flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[17px]">compare_arrows</span> Compare hospitals
-                    </button>
+                    <div className="p-4 flex flex-wrap items-center gap-2 bg-white/70">
+                      <button onClick={runEstimate} className="px-4 py-2.5 rounded-xl bg-teal-700 text-white text-xs font-black hover:bg-teal-800 flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-[17px]">calculate</span> See itemised estimate
+                      </button>
+                      <button onClick={() => navigate(`/patient/compare?treatment=${prediction.treatment.id}`)} className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-black hover:bg-slate-50 flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-[17px]">compare_arrows</span> Compare hospitals
+                      </button>
+                      {prediction.metadata && (
+                        <span className="ml-auto text-xs font-semibold text-slate-500">
+                          {prediction.metadata.geographicScope} · {prediction.metadata.priceYear} · {prediction.metadata.comparableCases} comparable cases ({Math.round((prediction.metadata.observedValidationCoverage || 0.8) * 100)}% interval coverage)
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                  <div className="glass-card rounded-2xl p-5">
-                    <h3 className="font-heading font-black text-base text-slate-900 flex items-center gap-2 mb-3"><span className="material-symbols-outlined text-indigo-700">psychology</span> What drove this prediction?</h3>
-                    <ul className="space-y-2.5">
+                  {/* ML3: Interactive Budget Overrun & Funding Gap */}
+                  <BudgetRiskCard
+                    treatmentId={form.treatmentId}
+                    hospitalId={form.hospitalId || ''}
+                    cityId={form.cityId}
+                    hospitalCategory={form.hospitalCategory}
+                    roomCategory={form.roomCategory}
+                    age={form.age}
+                    comorbidities={form.comorbidities}
+                    initialBudget={prediction.prediction.mid}
+                  />
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div className="glass-card rounded-2xl p-5">
+                      <h3 className="font-heading font-black text-base text-slate-900 flex items-center gap-2 mb-3"><span className="material-symbols-outlined text-indigo-700">psychology</span> Model feature contributions</h3>
+                      {Array.isArray(prediction.contributions) && prediction.contributions.length > 0 && (
+                        <div className="space-y-2 mb-4 pb-3 border-b border-slate-100">
+                          {prediction.contributions.map((c) => (
+                            <div key={c.key} className="flex items-center justify-between gap-2 text-xs">
+                              <span className="font-semibold text-slate-700">{c.label}</span>
+                              <span className={`font-black px-2 py-0.5 rounded-md border ${c.deltaInr > 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : c.deltaInr < 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
+                                {c.deltaInr > 0 ? `+${inr(c.deltaInr)}` : c.deltaInr < 0 ? `-${inr(Math.abs(c.deltaInr))}` : 'Baseline'}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <ul className="space-y-2.5">
                       {prediction.factors.map((f, i) => (
                         <li key={i} className="flex items-start justify-between gap-3">
                           <div>

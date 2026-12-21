@@ -3,7 +3,11 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import PageShell, { Spinner, ErrorBox } from '../../components/navigator/PageShell';
-import { getMeta, getHospitals, getHospital, getNearbyOsm, createBooking, inr, fmtDate } from '../../services/navigator';
+import {
+  getMeta, getHospitals, getHospital, getNearbyOsm, createBooking,
+  rankHospitalsML4, getHospitalReviews, submitHospitalReview, withdrawHospitalReview, reportHospitalReview, appealHospitalReview,
+  inr, fmtDate,
+} from '../../services/navigator';
 import { CATEGORY_STYLE } from '../../components/navigator/ui';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -42,8 +46,20 @@ export default function FindCare() {
     category: '',
     service: '',
     emergency: false,
-    sort: params.get('specialty') ? 'rating' : 'recommended',
+    strictBudget: '',
+    sort: params.get('specialty') ? 'ml4' : 'ml4',
   });
+  const [ml4Meta, setMl4Meta] = useState(null);
+  const [ml4Verification, setMl4Verification] = useState([]);
+  const [ml4Excluded, setMl4Excluded] = useState(null);
+
+  // ML5 Reviews state inside Detail Modal
+  const [reviews, setReviews] = useState([]);
+  const [reviewSummary, setReviewSummary] = useState(null);
+  const [revForm, setRevForm] = useState({ rating: 5, title: '', comment: '' });
+  const [revBusy, setRevBusy] = useState(false);
+  const [revMsg, setRevMsg] = useState('');
+  const [revErr, setRevErr] = useState('');
   const [origin, setOrigin] = useState(null);
   const [geoBusy, setGeoBusy] = useState(false);
   const [geoMsg, setGeoMsg] = useState('');
@@ -85,29 +101,55 @@ export default function FindCare() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.get('specialty'), params.get('city')]);
 
-  // Fetch hospitals
+  // Fetch hospitals (uses ML4 TF-IDF + Strict Eligibility Ranker when sort === 'ml4' or strictBudget is set)
   useEffect(() => {
     let alive = true;
     setLoading(true); setErr('');
-    const query = { sort: filters.sort };
-    if (filters.q.trim()) query.q = filters.q.trim();
-    if (filters.specialty) query.specialty = filters.specialty;
-    if (filters.cityId) query.cityId = filters.cityId;
-    if (filters.category) query.category = filters.category;
-    if (filters.service) query.service = filters.service;
-    if (filters.emergency) query.emergency = 'true';
-    if (origin) { query.lat = origin.lat; query.lng = origin.lng; }
+    const useMl4 = filters.sort === 'ml4' || !!filters.strictBudget || filters.emergency;
+
     const t = setTimeout(() => {
-      getHospitals(query).then((res) => {
-        if (!alive) return;
-        setHospitals(res.data || []);
-        setLoading(false);
-      }).catch((e) => {
-        if (!alive) return;
-        setErr(e?.response?.data?.message || 'Could not load hospitals');
-        setLoading(false);
-      });
-    }, filters.q ? 250 : 0);
+      if (useMl4 && !filters.category && !filters.service) {
+        rankHospitalsML4({
+          query: filters.q.trim(),
+          specialty: filters.specialty,
+          cityId: filters.cityId,
+          strictBudget: filters.strictBudget ? Number(filters.strictBudget) : null,
+          lat: origin?.lat ?? null,
+          lng: origin?.lng ?? null,
+          emergencyBypass: filters.emergency,
+        }).then((res) => {
+          if (!alive) return;
+          setHospitals(res.allEligible || []);
+          setMl4Verification(res.needsVerification || []);
+          setMl4Excluded(res.excludedCounts || null);
+          setMl4Meta(res.modelMeta || null);
+          setLoading(false);
+        }).catch((e) => {
+          if (!alive) return;
+          setErr(e?.response?.data?.message || 'Could not rank hospitals');
+          setLoading(false);
+        });
+      } else {
+        setMl4Meta(null); setMl4Verification([]); setMl4Excluded(null);
+        const query = { sort: filters.sort === 'ml4' ? 'recommended' : filters.sort };
+        if (filters.q.trim()) query.q = filters.q.trim();
+        if (filters.specialty) query.specialty = filters.specialty;
+        if (filters.cityId) query.cityId = filters.cityId;
+        if (filters.category) query.category = filters.category;
+        if (filters.service) query.service = filters.service;
+        if (filters.emergency) query.emergency = 'true';
+        if (origin) { query.lat = origin.lat; query.lng = origin.lng; }
+        getHospitals(query).then((res) => {
+          if (!alive) return;
+          setHospitals(res.data || []);
+          setLoading(false);
+        }).catch((e) => {
+          if (!alive) return;
+          setErr(e?.response?.data?.message || 'Could not load hospitals');
+          setLoading(false);
+        });
+      }
+    }, filters.q || filters.strictBudget ? 250 : 0);
     return () => { alive = false; clearTimeout(t); };
   }, [filters, origin]);
 
@@ -184,13 +226,21 @@ export default function FindCare() {
     if (h) mapObj.current.flyTo([h.lat, h.lng], Math.max(mapObj.current.getZoom(), 13), { duration: 0.6 });
   }, [selectedId, hospitals]);
 
-  // Load detail when selected
+  // Load detail & ML5 reviews when selected
+  const loadReviews = (id) => {
+    getHospitalReviews(id).then((res) => {
+      setReviews(res.data || []);
+      setReviewSummary(res.summary || null);
+    }).catch(() => {});
+  };
+
   useEffect(() => {
-    if (!selectedId) { setDetail(null); return; }
+    if (!selectedId) { setDetail(null); setReviews([]); setReviewSummary(null); return; }
     let alive = true;
-    setDetailLoading(true);
+    setDetailLoading(true); setRevMsg(''); setRevErr('');
     getHospital(selectedId).then((d) => { if (alive) { setDetail(d); setDetailLoading(false); } })
       .catch(() => { if (alive) setDetailLoading(false); });
+    loadReviews(selectedId);
     return () => { alive = false; };
   }, [selectedId]);
 
@@ -269,12 +319,12 @@ export default function FindCare() {
 
   const activeFilters = useMemo(() => {
     let n = 0;
-    if (filters.q) n += 1; if (filters.specialty) n += 1; if (filters.cityId) n += 1; if (filters.category) n += 1; if (filters.service) n += 1; if (filters.emergency) n += 1;
+    if (filters.q) n += 1; if (filters.specialty) n += 1; if (filters.cityId) n += 1; if (filters.category) n += 1; if (filters.service) n += 1; if (filters.emergency) n += 1; if (filters.strictBudget) n += 1;
     return n;
   }, [filters]);
 
   const resetFilters = () => {
-    setFilters({ q: '', specialty: '', cityId: '', category: '', service: '', emergency: false, sort: origin ? 'distance' : 'recommended' });
+    setFilters({ q: '', specialty: '', cityId: '', category: '', service: '', emergency: false, strictBudget: '', sort: origin ? 'distance' : 'ml4' });
     const next = new URLSearchParams(params); next.delete('specialty'); next.delete('city'); setParams(next, { replace: true });
   };
 
@@ -306,25 +356,23 @@ export default function FindCare() {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-2.5">
           <div className="xl:col-span-3 relative">
             <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[19px]">search</span>
-            <input value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder="Search hospital, area, service…" className="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+            <input value={filters.q} onChange={(e) => setF('q', e.target.value)} placeholder="Search (e.g. motiyabind, sasta, cardiology)…" className="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
           </div>
-          <select value={filters.specialty} onChange={(e) => applySpecialtyFromUrl(e.target.value)} className="xl:col-span-2 h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+          <select value={filters.specialty} onChange={(e) => applySpecialtyFromUrl(e.target.value)} className="xl:col-span-2 h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
             <option value="">All specialties</option>
             {(meta?.specialties || []).map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
-          <select value={filters.cityId} onChange={(e) => setF('cityId', e.target.value)} className="xl:col-span-2 h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+          <select value={filters.cityId} onChange={(e) => setF('cityId', e.target.value)} className="xl:col-span-2 h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
             <option value="">All cities</option>
             {(meta?.cities || []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <select value={filters.category} onChange={(e) => setF('category', e.target.value)} className="xl:col-span-2 h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
-            <option value="">All facility types</option>
+          <input type="number" min={0} step={1000} value={filters.strictBudget} onChange={(e) => setF('strictBudget', e.target.value)} placeholder="Strict budget ₹" className="xl:col-span-2 h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+          <select value={filters.category} onChange={(e) => setF('category', e.target.value)} className="xl:col-span-1 h-10 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+            <option value="">Any type</option>
             {(meta?.hospitalCategories || []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <select value={filters.service} onChange={(e) => setF('service', e.target.value)} className="xl:col-span-2 h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
-            <option value="">Any service</option>
-            {(meta?.services || []).map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-          <select value={filters.sort} onChange={(e) => setF('sort', e.target.value)} className="xl:col-span-1 h-10 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+          <select value={filters.sort} onChange={(e) => setF('sort', e.target.value)} className="xl:col-span-2 h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+            <option value="ml4">Smart AI Rank (ML4)</option>
             <option value="recommended">Recommended</option>
             <option value="rating">Rating</option>
             <option value="distance" disabled={!origin}>Nearest</option>
@@ -353,6 +401,12 @@ export default function FindCare() {
         {/* List */}
         <section className="lg:col-span-5 order-2 lg:order-1">
           <div className="space-y-3 lg:max-h-[640px] lg:overflow-y-auto lg:pr-1">
+            {ml4Meta && !loading && (
+              <div className="rounded-xl bg-teal-50/70 border border-teal-200 px-3.5 py-2 text-xs font-semibold text-teal-900 flex flex-wrap items-center justify-between gap-1">
+                <span>{ml4Meta.algorithm}</span>
+                {ml4Excluded?.overStrictBudget > 0 && <span className="text-amber-800 font-bold">{ml4Excluded.overStrictBudget} excluded (exceeds strict ₹{Number(filters.strictBudget).toLocaleString('en-IN')} cap)</span>}
+              </div>
+            )}
             {loading && <div className="glass-card rounded-2xl p-4 space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-24 rounded-xl bg-slate-100 animate-pulse" />)}</div>}
             {!loading && hospitals.length === 0 && (
               <div className="glass-card rounded-2xl p-8 text-center">
@@ -362,22 +416,26 @@ export default function FindCare() {
                 <button onClick={resetFilters} className="mt-3 px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-black">Clear filters</button>
               </div>
             )}
-            {!loading && hospitals.map((h) => {
+            {!loading && hospitals.map((h, idx) => {
               const cat = CATEGORY_STYLE[h.category] || CATEGORY_STYLE.private;
               const inCompare = compareIds.includes(h.id);
+              const isTop3 = ml4Meta && !ml4Meta.bypassedRanking && idx < 3;
               return (
-                <article key={h.id} onClick={() => setSelectedId(h.id)} className={`glass-card rounded-2xl p-4 cursor-pointer transition-all border ${selectedId === h.id ? 'border-teal-400 ring-2 ring-teal-500/20' : 'hover:border-teal-300'}`}>
+                <article key={h.id} onClick={() => setSelectedId(h.id)} className={`glass-card rounded-2xl p-4 cursor-pointer transition-all border ${selectedId === h.id ? 'border-teal-400 ring-2 ring-teal-500/20' : isTop3 ? 'border-teal-200 hover:border-teal-400' : 'hover:border-teal-300'}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
+                        {isTop3 && <span className="px-2 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-black">Top Match #{idx + 1}</span>}
+                        {ml4Meta?.bypassedRanking && <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">Emergency Bypass</span>}
                         <span className={`px-2 py-0.5 rounded-full border text-[10px] font-black ${cat.cls}`}>{cat.label}</span>
+                        {h.similarityScore > 0 && <span className="px-2 py-0.5 rounded-full bg-violet-50 border border-violet-200 text-violet-800 text-[10px] font-black">{h.similarityScore}% match</span>}
                         {h.emergency && <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-black flex items-center gap-0.5"><span className="material-symbols-outlined text-[12px]">emergency</span>24×7</span>}
                         {h.flagged && <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-black flex items-center gap-0.5"><span className="material-symbols-outlined text-[12px]">flag</span>Flagged</span>}
                       </div>
                       <h3 className="font-heading font-black text-[15px] text-slate-900 mt-1.5 leading-snug">{h.name}</h3>
-                      <p className="text-[11px] font-bold text-slate-500 mt-0.5 flex items-center gap-1">
+                      <p className="text-xs font-bold text-slate-500 mt-0.5 flex items-center gap-1">
                         <span className="material-symbols-outlined text-[14px]">location_on</span>{h.city}, {h.state}
-                        {h.distanceKm != null && <span className="text-teal-700">· {h.distanceKm} km</span>}
+                        {h.distanceKm != null && <span className="text-teal-700">· {h.distanceKm} km (straight-line)</span>}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
@@ -398,6 +456,13 @@ export default function FindCare() {
                     {h.accreditation && h.accreditation !== '—' && <span className="flex items-center gap-0.5"><span className="material-symbols-outlined text-[14px] text-teal-700">verified</span>{h.accreditation}</span>}
                   </div>
 
+                  {h.reasons?.length > 0 && (
+                    <div className="mt-2 rounded-xl bg-teal-50/70 border border-teal-200 px-3 py-2 text-xs font-semibold text-teal-900">
+                      <span className="font-bold">Why matched:</span> {h.reasons[0]}
+                      {h.tradeoffs?.[0] && <span className="block text-amber-800 mt-0.5">Trade-off: {h.tradeoffs[0]}</span>}
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap items-center gap-2 mt-3" onClick={(e) => e.stopPropagation()}>
                     <button onClick={() => setSelectedId(h.id)} className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-[11px] font-black hover:bg-teal-800 flex items-center gap-1">
                       <span className="material-symbols-outlined text-[15px]">visibility</span> Details &amp; doctors
@@ -415,6 +480,21 @@ export default function FindCare() {
                 </article>
               );
             })}
+
+            {!loading && ml4Verification.length > 0 && (
+              <div className="pt-2 space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-amber-800">Needs verification (range crosses strict budget)</p>
+                {ml4Verification.map((h) => (
+                  <article key={h.id} onClick={() => setSelectedId(h.id)} className="rounded-2xl border border-amber-300 bg-amber-50/40 p-3.5 cursor-pointer">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-sm font-black text-slate-900">{h.name}</h4>
+                      <span className="text-xs font-bold text-amber-800">{inr(h.estimate.low)} – {inr(h.estimate.high)}</span>
+                    </div>
+                    {h.tradeoffs?.[0] && <p className="text-xs font-semibold text-amber-800 mt-1">{h.tradeoffs[0]}</p>}
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
@@ -585,6 +665,96 @@ export default function FindCare() {
                         </div>
                       ))}
                       {(!detail.doctors || detail.doctors.length === 0) && <p className="text-xs font-semibold text-slate-500">Doctor list not available for this facility.</p>}
+                    </div>
+                  </div>
+
+                  {/* ML5: Patient Reviews & Integrity Screening */}
+                  <div className="pt-4 border-t border-slate-200">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-[17px] text-teal-700">reviews</span>
+                        Patient Reviews {reviewSummary?.publishedCount ? `(${reviewSummary.publishedCount} · avg ${reviewSummary.avgRating}★)` : '(No first-party reviews yet)'}
+                      </p>
+                      <span className="text-[11px] font-semibold text-slate-400">Screened by automated integrity checks</span>
+                    </div>
+
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        setRevBusy(true); setRevErr(''); setRevMsg('');
+                        try {
+                          await submitHospitalReview(detail.id, revForm);
+                          setRevForm({ rating: 5, title: '', comment: '' });
+                          setRevMsg('Review submitted! Thank you for sharing.');
+                          loadReviews(detail.id);
+                        } catch (e2) {
+                          setRevErr(e2?.response?.data?.message || 'Sign in as a patient to post a review.');
+                        } finally { setRevBusy(false); }
+                      }}
+                      className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5 mb-4"
+                    >
+                      <p className="text-xs font-medium text-slate-500">
+                        Privacy reminder: Do not include phone numbers, email addresses, or ABHA IDs. No bill or medical proof is required.
+                      </p>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <select value={revForm.rating} onChange={(e) => setRevForm((f) => ({ ...f, rating: Number(e.target.value) }))} className="h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold">
+                          {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} ★</option>)}
+                        </select>
+                        <input value={revForm.title} onChange={(e) => setRevForm((f) => ({ ...f, title: e.target.value }))} placeholder="Short headline (optional)" className="flex-1 min-w-[160px] h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold" />
+                      </div>
+                      <textarea rows={2} value={revForm.comment} onChange={(e) => setRevForm((f) => ({ ...f, comment: e.target.value }))} placeholder="Share your experience (wait time, billing clarity, staff behaviour)…" className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium" />
+                      {revErr && <p className="text-xs font-bold text-rose-700">{revErr}</p>}
+                      {revMsg && <p className="text-xs font-bold text-emerald-700">{revMsg}</p>}
+                      <button type="submit" disabled={revBusy} className="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold hover:bg-teal-800 disabled:opacity-50">
+                        {revBusy ? 'Submitting…' : 'Submit review'}
+                      </button>
+                    </form>
+
+                    <div className="space-y-2.5">
+                      {reviews.map((r) => (
+                        <div key={r._id} className={`rounded-xl border p-3.5 bg-white ${r.status === 'hidden' ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200'}`}>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">{r.rating} ★</span>
+                              <span className="text-xs font-bold text-slate-900">{r.authorName}</span>
+                              {r.title && <span className="text-xs font-semibold text-slate-600">· {r.title}</span>}
+                            </div>
+                            <div className="flex items-center gap-2 text-xs">
+                              {r.isMine && (
+                                <button
+                                  type="button"
+                                  onClick={async () => { await withdrawHospitalReview(detail.id, r._id); loadReviews(detail.id); }}
+                                  className="font-bold text-rose-600 hover:underline"
+                                >
+                                  Withdraw
+                                </button>
+                              )}
+                              {!r.isMine && (
+                                <button
+                                  type="button"
+                                  onClick={async () => { await reportHospitalReview(r._id, 'Suspicious or repetitive review'); setRevMsg('Reported for moderator check.'); }}
+                                  className="font-semibold text-slate-400 hover:text-rose-600"
+                                >
+                                  Report
+                                </button>
+                              )}
+                              {r.isMine && r.status === 'hidden' && r.appeal?.status !== 'pending' && (
+                                <button
+                                  type="button"
+                                  onClick={async () => { await appealHospitalReview(r._id, 'Genuine first-hand hospital feedback'); loadReviews(detail.id); }}
+                                  className="font-bold text-teal-700 hover:underline"
+                                >
+                                  Appeal
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                          <p className="text-xs sm:text-sm font-medium text-slate-700 mt-1.5">{r.comment}</p>
+                          {r.status === 'hidden' && (
+                            <p className="text-[11px] font-bold text-amber-800 mt-1">Hidden by moderator ({r.appeal?.status === 'pending' ? 'Appeal pending' : 'Not counted in public rating'})</p>
+                          )}
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>

@@ -1,7 +1,24 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PageShell, { Spinner, ErrorBox } from '../../components/navigator/PageShell';
-import { verifyClaim } from '../../services/navigator';
+import {
+  verifyClaim, auditBill, dismissBillFinding, importBillToPlan, getPlans, getMeta, inr,
+} from '../../services/navigator';
 import { VERDICT } from '../../components/navigator/ui';
+
+const BILL_SAMPLE_LINES = [
+  { description: 'Specialist Consultation', category: 'consultation', qty: 2, unitPrice: 450, discount: 50, tax: 20, printedTotal: 970 },
+  { description: 'Complete Blood Count (CBC)', category: 'diagnostic', qty: 1, unitPrice: 350, discount: 0, tax: 0, printedTotal: 350 },
+  { description: 'Complete Blood Count (CBC)', category: 'diagnostic', qty: 1, unitPrice: 350, discount: 0, tax: 0, printedTotal: 350 },
+  { description: 'Surgeon Fee (OT Charges)', category: 'procedure', qty: 1, unitPrice: 12000, discount: 0, tax: 0, printedTotal: 12000 },
+  { description: 'Sterile Surgical Kit & Consumables', category: 'medicine', qty: 1, unitPrice: 28000, discount: 0, tax: 0, printedTotal: 28000 },
+];
+
+const ORIGIN_BADGE = {
+  calculation: { label: 'Calculation', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+  matching_rule: { label: 'Matching rule', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+  tariff_comparison: { label: 'Tariff comparison', cls: 'bg-sky-50 text-sky-800 border-sky-200' },
+  trained_model: { label: 'Trained model (MAD)', cls: 'bg-violet-50 text-violet-800 border-violet-200' },
+};
 
 const SAMPLES = [
   {
@@ -48,11 +65,77 @@ function TrustRing({ score, verdict }) {
 }
 
 export default function ClaimCheck() {
+  const [mode, setMode] = useState('bill'); // 'bill' | 'claim'
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [result, setResult] = useState(null);
   const resultRef = useRef(null);
+
+  // ML2 Itemized Bill Audit state
+  const [meta, setMeta] = useState(null);
+  const [plans, setPlans] = useState([]);
+  const [billTitle, setBillTitle] = useState('Hospital Discharge Bill');
+  const [billCity, setBillCity] = useState('bhopal');
+  const [billCat, setBillCat] = useState('private');
+  const [hasPackage, setHasPackage] = useState(true);
+  const [declaredTotal, setDeclaredTotal] = useState('');
+  const [lines, setLines] = useState(BILL_SAMPLE_LINES);
+  const [rawPaste, setRawPaste] = useState('');
+  const [auditBusy, setAuditBusy] = useState(false);
+  const [auditErr, setAuditErr] = useState('');
+  const [auditResult, setAuditResult] = useState(null);
+  const [selectedPlanId, setSelectedPlanId] = useState('');
+  const [importBusy, setImportBusy] = useState(false);
+  const [importMsg, setImportMsg] = useState('');
+
+  useEffect(() => {
+    getMeta().then(setMeta).catch(() => {});
+    getPlans().then((r) => {
+      const rows = r.data || [];
+      setPlans(rows);
+      if (rows.length) setSelectedPlanId(rows[0]._id);
+    }).catch(() => {});
+  }, []);
+
+  const updateLine = (idx, key, val) => {
+    setLines((prev) => prev.map((l, i) => (i === idx ? { ...l, [key]: val } : l)));
+  };
+  const addRow = () => setLines((prev) => [...prev, { description: '', category: 'other', qty: 1, unitPrice: 0, discount: 0, tax: 0, printedTotal: 0 }]);
+  const removeRow = (idx) => setLines((prev) => prev.filter((_, i) => i !== idx));
+
+  const runBillAudit = async (e) => {
+    e.preventDefault();
+    setAuditBusy(true); setAuditErr(''); setAuditResult(null); setImportMsg('');
+    try {
+      const payload = rawPaste.trim() && lines.every((l) => !l.description.trim())
+        ? { title: billTitle, rawText: rawPaste, hospitalCategory: billCat, cityId: billCity, hasPackage, declaredTotal: declaredTotal ? Number(declaredTotal) : null }
+        : { title: billTitle, lines: lines.filter((l) => l.description.trim()), hospitalCategory: billCat, cityId: billCity, hasPackage, declaredTotal: declaredTotal ? Number(declaredTotal) : null };
+      const res = await auditBill(payload);
+      setAuditResult(res);
+    } catch (e2) {
+      setAuditErr(e2?.response?.data?.message || 'Bill audit failed');
+    } finally { setAuditBusy(false); }
+  };
+
+  const toggleDismiss = async (f) => {
+    if (!auditResult?._id || !f._id) return;
+    try {
+      const updated = await dismissBillFinding(auditResult._id, f._id, !f.dismissed);
+      setAuditResult(updated);
+    } catch { /* ignore */ }
+  };
+
+  const doImportToPlan = async () => {
+    if (!auditResult?._id || !selectedPlanId) return;
+    setImportBusy(true); setImportMsg(''); setAuditErr('');
+    try {
+      const res = await importBillToPlan(auditResult._id, selectedPlanId);
+      setImportMsg(`Imported ${res.importedCount} confirmed bill line(s) into "${res.plan.title}".`);
+    } catch (e2) {
+      setAuditErr(e2?.response?.data?.message || 'Import failed');
+    } finally { setImportBusy(false); }
+  };
 
   const pickSample = (s) => {
     setText(s.text); setErr(''); setResult(null);
@@ -80,15 +163,209 @@ export default function ClaimCheck() {
 
   return (
     <PageShell
-      title="Claim & Bill Check"
-      subtitle="Paste any health claim, WhatsApp forward, advertisement or hospital bill — AI and rules will find red flags and tell you how reliable it is."
+      title="Bill Auditor & Claim Check"
+      subtitle="Audit itemised hospital bills for arithmetic mismatches, repeated charges, package overlap & unusual tariffs — or check ads/forwards for fraud flags."
       icon="fact_check"
       actions={
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-800 border border-rose-200">
-          <span className="material-symbols-outlined text-[13px]">gpp_maybe</span> Misinformation &amp; fraud detection
-        </span>
+        <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-1">
+          <button
+            type="button"
+            onClick={() => setMode('bill')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${mode === 'bill' ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50'}`}
+          >
+            Itemised Bill Audit (ML2)
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('claim')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${mode === 'claim' ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50'}`}
+          >
+            Claim / Ad Scanner
+          </button>
+        </div>
       }
     >
+      {mode === 'bill' ? (
+        <div className="space-y-6">
+          <form onSubmit={runBillAudit} className="glass-card rounded-2xl p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2">
+                <span className="material-symbols-outlined text-teal-700">receipt_long</span>
+                Confirm bill lines before auditing
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => { setLines(BILL_SAMPLE_LINES); setRawPaste(''); setHasPackage(true); setDeclaredTotal('41670'); setAuditResult(null); }}
+                  className="px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold hover:bg-teal-100"
+                >
+                  Load sample bill (with anomalies)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setLines([]); setDeclaredTotal(''); setAuditResult(null); }}
+                  className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50"
+                >
+                  Clear rows
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div className="lg:col-span-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Bill label</label>
+                <input value={billTitle} onChange={(e) => setBillTitle(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">City</label>
+                <select value={billCity} onChange={(e) => setBillCity(e.target.value)} className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold">
+                  {(meta?.cities || [{ id: 'bhopal', name: 'Bhopal' }, { id: 'sitapur', name: 'Sitapur' }]).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Hospital type</label>
+                <select value={billCat} onChange={(e) => setBillCat(e.target.value)} className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold">
+                  {(meta?.hospitalCategories || [{ id: 'private', name: 'Private' }, { id: 'govt', name: 'Government' }]).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Declared Total (₹)</label>
+                <input type="number" min={0} value={declaredTotal} onChange={(e) => setDeclaredTotal(e.target.value)} placeholder="Optional" className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold" />
+              </div>
+            </div>
+
+            {lines.length > 0 ? (
+              <div className="overflow-x-auto border border-slate-200 rounded-2xl bg-white">
+                <table className="w-full min-w-[760px] text-left">
+                  <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th className="px-3 py-2.5">Description</th>
+                      <th className="px-2 py-2.5">Category</th>
+                      <th className="px-2 py-2.5 w-20">Qty</th>
+                      <th className="px-2 py-2.5 w-28">Unit (₹)</th>
+                      <th className="px-2 py-2.5 w-24">Disc (₹)</th>
+                      <th className="px-2 py-2.5 w-24">Tax (₹)</th>
+                      <th className="px-2 py-2.5 w-28">Printed (₹)</th>
+                      <th className="px-2 py-2.5 w-12"></th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-sm">
+                    {lines.map((l, idx) => (
+                      <tr key={idx}>
+                        <td className="p-2"><input value={l.description} onChange={(e) => updateLine(idx, 'description', e.target.value)} placeholder="Service or item name" className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-sm font-semibold" /></td>
+                        <td className="p-2">
+                          <select value={l.category} onChange={(e) => updateLine(idx, 'category', e.target.value)} className="h-9 px-2 rounded-lg border border-slate-200 text-xs font-bold">
+                            {['consultation', 'diagnostic', 'procedure', 'stay', 'medicine', 'followup', 'other'].map((c) => <option key={c} value={c}>{c}</option>)}
+                          </select>
+                        </td>
+                        <td className="p-2"><input type="number" min={0} value={l.qty} onChange={(e) => updateLine(idx, 'qty', Number(e.target.value))} className="w-full h-9 px-2 rounded-lg border border-slate-200 text-sm font-semibold text-right" /></td>
+                        <td className="p-2"><input type="number" min={0} value={l.unitPrice} onChange={(e) => updateLine(idx, 'unitPrice', Number(e.target.value))} className="w-full h-9 px-2 rounded-lg border border-slate-200 text-sm font-semibold text-right" /></td>
+                        <td className="p-2"><input type="number" min={0} value={l.discount} onChange={(e) => updateLine(idx, 'discount', Number(e.target.value))} className="w-full h-9 px-2 rounded-lg border border-slate-200 text-sm font-semibold text-right" /></td>
+                        <td className="p-2"><input type="number" min={0} value={l.tax} onChange={(e) => updateLine(idx, 'tax', Number(e.target.value))} className="w-full h-9 px-2 rounded-lg border border-slate-200 text-sm font-semibold text-right" /></td>
+                        <td className="p-2"><input type="number" min={0} value={l.printedTotal} onChange={(e) => updateLine(idx, 'printedTotal', Number(e.target.value))} className="w-full h-9 px-2 rounded-lg border border-slate-200 text-sm font-bold text-right" /></td>
+                        <td className="p-2 text-center"><button type="button" onClick={() => removeRow(idx)} className="text-slate-400 hover:text-rose-600"><span className="material-symbols-outlined text-[18px]">delete</span></button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Or paste bill rows (e.g. Consultation - 2 x 450 - disc 50 + tax 20 = 970)</label>
+                <textarea rows={5} value={rawPaste} onChange={(e) => setRawPaste(e.target.value)} placeholder="Consultation - 2 x 450 - disc 50 + tax 20 = 970&#10;CBC Test | 1 | 350 | 350" className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm font-medium" />
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" onClick={addRow} className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[17px]">add</span> Add row
+                </button>
+                <label className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" checked={hasPackage} onChange={(e) => setHasPackage(e.target.checked)} className="w-4 h-4 accent-teal-700 rounded" />
+                  Inpatient package bill (checks package overlap)
+                </label>
+              </div>
+              <button type="submit" disabled={auditBusy} className="px-6 h-11 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 text-white text-sm font-bold flex items-center gap-2 disabled:opacity-60">
+                <span className="material-symbols-outlined text-[19px]">{auditBusy ? 'progress_activity' : 'fact_check'}</span>
+                {auditBusy ? 'Auditing bill…' : 'Run Bill Audit'}
+              </button>
+            </div>
+            {auditErr && <ErrorBox message={auditErr} />}
+            {importMsg && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800">{importMsg}</div>}
+          </form>
+
+          {auditResult && (
+            <div className="space-y-5 animate-fadeIn">
+              {/* Summary Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
+                <div className="glass-card rounded-2xl p-4"><p className="text-xs font-bold text-slate-500">Reconciled (Expected)</p><p className="font-heading font-black text-2xl text-teal-800 mt-1">{inr(auditResult.computedSubtotal)}</p></div>
+                <div className="glass-card rounded-2xl p-4"><p className="text-xs font-bold text-slate-500">Printed Sum</p><p className="font-heading font-black text-2xl text-slate-900 mt-1">{inr(auditResult.printedSubtotal)}</p></div>
+                <div className="glass-card rounded-2xl p-4"><p className="text-xs font-bold text-slate-500">Active Flags</p><p className={`font-heading font-black text-2xl mt-1 ${auditResult.findings.filter((f) => !f.dismissed).length ? 'text-amber-700' : 'text-emerald-700'}`}>{auditResult.findings.filter((f) => !f.dismissed).length}</p></div>
+                <div className="glass-card rounded-2xl p-4 flex flex-col justify-between">
+                  <p className="text-xs font-bold text-slate-500">Checks completed</p>
+                  <p className="text-xs font-semibold text-slate-700 mt-1">{auditResult.checksRun.length} run · {auditResult.checksSkipped?.length || 0} skipped</p>
+                </div>
+              </div>
+
+              {/* Findings */}
+              <div className="glass-card rounded-2xl p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-heading font-black text-lg text-slate-900">Charges worth reviewing</h3>
+                  {auditResult._id && plans.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select value={selectedPlanId} onChange={(e) => setSelectedPlanId(e.target.value)} className="h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold">
+                        {plans.map((p) => <option key={p._id} value={p._id}>{p.title}</option>)}
+                      </select>
+                      <button type="button" onClick={doImportToPlan} disabled={importBusy || !!auditResult.importedToPlanId} className="h-9 px-3.5 rounded-lg bg-teal-700 text-white text-xs font-bold hover:bg-teal-800 disabled:opacity-50">
+                        {auditResult.importedToPlanId ? 'Already Imported' : importBusy ? 'Importing…' : 'Import Confirmed to Plan'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <p className="text-sm font-medium text-slate-600">{auditResult.neutralNotice}</p>
+
+                {auditResult.findings.length > 0 && (
+                  <div className="space-y-3">
+                    {auditResult.findings.map((f, idx) => {
+                      const orig = ORIGIN_BADGE[f.origin] || ORIGIN_BADGE.matching_rule;
+                      return (
+                        <div key={f._id || idx} className={`rounded-2xl border p-4 bg-white ${f.dismissed ? 'opacity-55 border-slate-200' : 'border-amber-200'}`}>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className={`px-2.5 py-0.5 rounded-full border text-xs font-bold ${orig.cls}`}>{orig.label}</span>
+                              <span className="text-sm font-black text-slate-900">{f.itemLabel || f.type}</span>
+                            </div>
+                            {auditResult._id && f._id && (
+                              <button type="button" onClick={() => toggleDismiss(f)} className="text-xs font-bold text-slate-500 hover:text-teal-700 underline">
+                                {f.dismissed ? 'Restore flag' : 'Dismiss flag'}
+                              </button>
+                            )}
+                          </div>
+                          <p className="text-sm font-medium text-slate-700 mt-2">{f.reason}</p>
+                          {f.staffQuestion && (
+                            <p className="mt-2 text-xs sm:text-sm font-semibold text-teal-900 bg-teal-50/70 border border-teal-200 rounded-xl px-3 py-2">
+                              <span className="font-bold">Ask billing desk:</span> “{f.staffQuestion}”
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs font-medium text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+                  <span><b>Checks run:</b> {auditResult.checksRun.join(', ')}</span>
+                  {auditResult.checksSkipped?.length > 0 && (
+                    <span><b>Skipped:</b> {auditResult.checksSkipped.map((s) => `${s.check} (${s.reason})`).join('; ')}</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         <section className="xl:col-span-6 flex flex-col">
           <form onSubmit={submit} className="glass-card rounded-2xl p-5 space-y-4 h-full flex flex-col">
@@ -214,6 +491,7 @@ export default function ClaimCheck() {
           )}
         </section>
       </div>
+      )}
     </PageShell>
   );
 }

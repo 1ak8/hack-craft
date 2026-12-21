@@ -48,7 +48,18 @@ const healthPlanSchema = new mongoose.Schema({
   reminders: { type: [reminderSchema], default: [] },
   estimate: {
     low: Number, mid: Number, high: Number, confidence: Number, roomCategory: String,
+    modelVersion: String,
   },
+  budgetRiskSnapshot: {
+    budget: Number,
+    overrunProbability: Number,
+    typicalGap: Number,
+    planningBuffer: Number,
+    p50: Number,
+    p90: Number,
+    capturedAt: Date,
+  },
+  importedAuditIds: { type: [String], default: [] },
   journey: { type: [journeyStepSchema], default: [] },
   journeySummary: { type: String, default: '' },
   journeyGeneratedAt: { type: Date },

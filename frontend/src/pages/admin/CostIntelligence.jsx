@@ -4,13 +4,15 @@ import { Spinner, ErrorBox } from '../../components/navigator/PageShell';
 import LanguageSelector from '../../components/LanguageSelector';
 import {
   adminOverview, adminHospitals, adminUpdateHospital, adminResetHospital,
-  adminClaims, adminAudit, adminEstimates, inr, inrShort, fmtDateTime, fmtDate,
+  adminClaims, adminAudit, adminEstimates, adminReviews, adminModerateReview,
+  inr, inrShort, fmtDateTime, fmtDate,
 } from '../../services/navigator';
 import { CATEGORY_STYLE, VERDICT } from '../../components/navigator/ui';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: 'dashboard' },
   { id: 'hospitals', label: 'Hospitals & Overrides', icon: 'local_hospital' },
+  { id: 'reviews', label: 'Review Integrity', icon: 'reviews' },
   { id: 'claims', label: 'Claim Checks', icon: 'fact_check' },
   { id: 'estimates', label: 'Estimate Logs', icon: 'calculate' },
   { id: 'audit', label: 'Audit Trail', icon: 'receipt_long' },
@@ -139,6 +141,7 @@ export default function CostIntelligence() {
 
           {tab === 'overview' && <OverviewTab data={overview} loading={ovLoading} err={ovErr} onRetry={loadOverview} onJump={setTab} />}
           {tab === 'hospitals' && <HospitalsTab onChanged={loadOverview} />}
+          {tab === 'reviews' && <ReviewsTab />}
           {tab === 'claims' && <ClaimsTab />}
           {tab === 'estimates' && <EstimatesTab />}
           {tab === 'audit' && <AuditTab />}
@@ -700,6 +703,119 @@ function AuditTab() {
           </table>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* --------------------- ML5: REVIEW INTEGRITY QUEUE ---------------------- */
+function ReviewsTab() {
+  const [filter, setFilter] = useState('flagged');
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState('');
+  const [busyId, setBusyId] = useState('');
+
+  const load = async (f = filter) => {
+    setLoading(true); setErr('');
+    try {
+      const res = await adminReviews(f);
+      setRows(res.data || []);
+    } catch (e) {
+      setErr(e?.response?.data?.message || 'Could not load review queue');
+    } finally { setLoading(false); }
+  };
+
+  useEffect(() => { load(filter); /* eslint-disable-next-line */ }, [filter]);
+
+  const act = async (id, action) => {
+    setBusyId(id);
+    try {
+      await adminModerateReview(id, action, `Moderator action: ${action}`);
+      await load(filter);
+    } catch (e) {
+      setErr(e?.response?.data?.message || 'Moderation action failed');
+    } finally { setBusyId(''); }
+  };
+
+  return (
+    <div className="space-y-4 animate-fadeIn">
+      <div className="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { id: 'flagged', label: 'Flagged Queue' },
+            { id: 'appeals', label: 'Pending Appeals' },
+            { id: 'hidden', label: 'Hidden Reviews' },
+            { id: 'all', label: 'All Reviews' },
+          ].map((f) => (
+            <button key={f.id} onClick={() => setFilter(f.id)} className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${filter === f.id ? 'bg-teal-700 border-teal-700 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-teal-300'}`}>
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <span className="text-xs font-semibold text-slate-500">Anomaly scores prioritize review — never auto-delete or penalize public ratings without moderation.</span>
+      </div>
+
+      {err && <ErrorBox message={err} onRetry={() => load(filter)} />}
+      {loading ? <div className="glass-card rounded-2xl p-6"><Spinner label="Loading review queue…" /></div> : rows.length === 0 ? (
+        <div className="glass-card rounded-2xl p-10 text-center">
+          <span className="material-symbols-outlined text-teal-700 text-[38px]">verified</span>
+          <p className="text-base font-black text-slate-800 mt-2">No reviews in this queue</p>
+          <p className="text-sm text-slate-500 font-medium mt-1">Flagged reviews, user reports, and author appeals appear here.</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {rows.map((r) => (
+            <div key={r._id} className="glass-card rounded-2xl p-5 bg-white space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">{r.rating} ★</span>
+                  <span className="text-sm font-black text-slate-900">{r.hospitalName || r.hospitalId}</span>
+                  <span className="text-xs font-semibold text-slate-500">by {r.authorName} · Rev #{r.revision}</span>
+                  <span className={`px-2.5 py-0.5 rounded-full border text-xs font-bold ${r.status === 'published' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`}>{r.status}</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-violet-50 border border-violet-200 text-xs font-bold text-violet-800">
+                    Priority {r.screening?.anomalyScore ?? 0}/100
+                  </span>
+                </div>
+                <span className="text-xs font-medium text-slate-400">{fmtDateTime(r.createdAt)}</span>
+              </div>
+
+              {r.title && <p className="text-sm font-bold text-slate-900">{r.title}</p>}
+              <p className="text-sm font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3">{r.comment}</p>
+
+              {r.screening?.reasons?.length > 0 && (
+                <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-3 text-xs font-semibold text-amber-900 space-y-1">
+                  <p className="font-bold">Screening signals ({r.screening.method}):</p>
+                  <ul className="list-disc pl-4 space-y-0.5">
+                    {r.screening.reasons.map((rs, i) => <li key={i}>{rs}</li>)}
+                  </ul>
+                  {r.screening.matchedExcerpt && <p className="italic text-amber-800 mt-1">Matched excerpt: “{r.screening.matchedExcerpt}”</p>}
+                </div>
+              )}
+
+              {r.appeal?.status === 'pending' && (
+                <div className="rounded-xl bg-sky-50 border border-sky-200 p-3 text-xs font-semibold text-sky-900">
+                  <b>Author Appeal:</b> {r.appeal.reason}
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button disabled={busyId === r._id} onClick={() => act(r._id, 'dismiss')} className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                  Dismiss Flag (Keep Published)
+                </button>
+                {r.status !== 'hidden' ? (
+                  <button disabled={busyId === r._id} onClick={() => act(r._id, 'hide')} className="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">
+                    Hide Review
+                  </button>
+                ) : (
+                  <button disabled={busyId === r._id} onClick={() => act(r._id, 'restore')} className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">
+                    Restore / Approve Appeal
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
