@@ -16,6 +16,12 @@ const immunizationRoutes = require('./routes/immunizationRoutes');
 const chatbotRoutes = require('./routes/chatbotRoutes');
 const referralRoutes = require('./routes/referralRoutes');
 const treatmentRoutes = require('./routes/treatmentRoutes');
+const navigatorRoutes = require('./routes/navigatorRoutes');
+const planRoutes = require('./routes/planRoutes');
+const profileRoutes = require('./routes/profileRoutes');
+const documentRoutes = require('./routes/documentRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
+const adminNavigatorRoutes = require('./routes/adminNavigatorRoutes');
 const cacheMiddleware = require('./middleware/cacheMiddleware');
 const { keepAlive } = require('./controllers/keepAliveController');
 
@@ -44,12 +50,22 @@ io.on('connection', (socket) => {
 app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'SehatSaarthi Backend', timestamp: new Date() }));
 
 app.use('/api/auth', authRoutes);
+
+// --- Smart Healthcare Navigator & Cost Optimizer (new PS) ---
+app.use('/api/navigator', navigatorRoutes);
+app.use('/api/plans', planRoutes);
+app.use('/api/profile', profileRoutes);
+app.use('/api/documents', documentRoutes);
+app.use('/api/bookings', bookingRoutes);
+app.use('/api/admin/navigator', adminNavigatorRoutes);
+app.use('/api/chatbot', chatbotRoutes);
+
+// --- Legacy clinical modules (kept for compatibility; not linked from the navigator UI) ---
 app.use('/api/patient', cacheMiddleware(10000), patientRoutes);
 app.use('/api/health-worker', cacheMiddleware(10000), healthWorkerRoutes);
 app.use('/api/doctor', cacheMiddleware(10000), doctorRoutes);
 app.use('/api/admin', cacheMiddleware(10000), adminRoutes);
 app.use('/api/patient', immunizationRoutes);
-app.use('/api/chatbot', chatbotRoutes);
 app.use('/api/referrals', referralRoutes);
 app.use('/api/treatment', treatmentRoutes);
 

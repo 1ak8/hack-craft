@@ -76,6 +76,12 @@ export const AuthProvider = ({ children }) => {
     socket.on('patient:updated', () => {
       setNotifications(prev => [{ id: Date.now(), text: `Patient profile updated`, time: new Date() }, ...prev]);
     });
+    socket.on('booking:new', (data) => {
+      setNotifications(prev => [{ id: Date.now(), text: `New appointment request: ${data.doctorName || 'doctor'}${data.timeSlot ? ` · ${data.timeSlot}` : ''}`, time: new Date() }, ...prev]);
+    });
+    socket.on('booking:updated', (data) => {
+      setNotifications(prev => [{ id: Date.now(), text: `Appointment ${data.status || 'updated'}`, time: new Date() }, ...prev]);
+    });
   };
 
   const login = async (email, password) => {

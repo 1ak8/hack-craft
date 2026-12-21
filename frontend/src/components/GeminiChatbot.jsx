@@ -3,14 +3,14 @@ import api from '../services/api';
 
 const WELCOME_MSG = {
   role: 'assistant',
-  content: 'Namaste! Main SehatSaarthi AI hoon. Mujhe app ke har feature ka knowledge hai. Kuch bhi pucho — navigation, vitals, prescriptions, registrations, emergencies. Main short aur direct mein jawab doonga.\n\nAap mujhse Hindi ya English mein baat kar sakte ho. Mic button dabao aur bolo!'
+  content: 'Namaste! Main SehatSaarthi AI hoon — aapka Smart Healthcare Navigator & Cost Optimizer. Treatment ka kharcha estimate karna, sasta aur accha hospital dhoondhna, report simplify karna, bill/claim check karna, emergency help aur budget plan — kuch bhi pucho. Main Hinglish, Hindi ya English mein short aur direct jawab doonga.\n\nNote: main diagnosis ya dawai ki salah nahi deta — hamesha qualified doctor se confirm karein. Emergency mein 108 dial karein.'
 };
 
 const QUICK_PROMPTS = [
-  { text: 'Naye citizen ko register kaise karein?', icon: 'person_add' },
-  { text: 'Patient ko refer kaise karein?', icon: 'forward' },
+  { text: 'Cataract operation ka approximate kharcha kitna aayega?', icon: 'payments' },
+  { text: 'Sasta aur accha hospital kaise compare karun?', icon: 'compare_arrows' },
+  { text: 'Mere report ka matlab simple language mein samjhao', icon: 'document_scanner' },
   { text: 'Emergency helpline number kya hai?', icon: 'emergency' },
-  { text: 'App mein vitals kaise dekhein?', icon: 'monitor_heart' },
 ];
 
 const GeminiChatbot = () => {

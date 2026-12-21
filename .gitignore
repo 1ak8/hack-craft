@@ -5,3 +5,5 @@ build/
 .DS_Store
 *.log
 logo (2).png
+
+_legacy-reference/

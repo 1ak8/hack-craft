@@ -120,10 +120,9 @@ export default function Login() {
   };
 
   const ROLES = [
-    { key: 'patient', label: 'Patient', icon: 'person', subtitle: 'Citizen Access' },
-    { key: 'health_worker', label: 'Health Worker', icon: 'medical_services', subtitle: 'ASHA / ANM' },
-    { key: 'doctor', label: 'Doctor', icon: 'stethoscope', subtitle: 'CHC / Tele-Desk' },
-    { key: 'admin', label: 'Admin', icon: 'admin_panel_settings', subtitle: 'Govt Officer' },
+    { key: 'patient', label: 'Patient', icon: 'person', subtitle: 'Navigator & Cost Optimizer' },
+    { key: 'doctor', label: 'Doctor', icon: 'stethoscope', subtitle: 'Appointments & Profile' },
+    { key: 'admin', label: 'Admin', icon: 'admin_panel_settings', subtitle: 'Cost Intelligence' },
   ];
 
   const handleSubmit = async (e) => {
@@ -178,7 +177,7 @@ export default function Login() {
             <div className="flex items-center gap-2">
               <span className="font-brand font-black text-slate-900 tracking-tight text-xl sm:text-2xl leading-none notranslate" translate="no">SehatSaarthi</span>
               <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 hidden sm:inline">
-                National Portal
+                National Navigator
               </span>
             </div>
             <p className="text-[11px] sm:text-xs text-slate-500 font-medium tracking-tight mt-0.5">{t('nationalTeleHealth')}</p>
@@ -717,9 +716,9 @@ export default function Login() {
       <footer className="relative z-10 w-full border-t border-slate-200/80 bg-white/70 backdrop-blur-md py-2.5 px-4 sm:px-6 lg:px-20 text-center">
         <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-700 notranslate" translate="no">SehatSaarthi Patient Portal</span>
+            <span className="font-bold text-slate-700 notranslate" translate="no">SehatSaarthi</span>
             <span className="hidden sm:inline">•</span>
-            <span>Ministry of Health &amp; Family Welfare, Govt. of India</span>
+            <span>Smart Healthcare Navigator &amp; Cost Optimizer</span>
           </div>
           <div className="flex items-center gap-4">
             <span>Emergency Helplines: <strong className="text-slate-800 font-bold">108 / 104 / 112</strong></span>

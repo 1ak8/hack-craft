@@ -70,7 +70,7 @@ export default function Register() {
             </div>
             <div>
               <h2 className="font-heading text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Create Health ID</h2>
-              <p className="text-xs text-slate-500 mt-0.5 font-medium">Join SehatSaarthi National Healthcare Grid</p>
+              <p className="text-xs text-slate-500 mt-0.5 font-medium">Join SehatSaarthi — Smart Healthcare Navigator &amp; Cost Optimizer</p>
             </div>
           </div>
 
@@ -149,9 +149,8 @@ export default function Register() {
                   onChange={e => set('role', e.target.value)}
                 >
                   <option value="patient">Patient (Citizen)</option>
-                  <option value="health_worker">Health Worker (ASHA / ANM)</option>
-                  <option value="doctor">Doctor (Medical Officer)</option>
-                  <option value="admin">Administrator (Govt)</option>
+                  <option value="doctor">Doctor (Navigator Panel)</option>
+                  <option value="admin">Administrator (Cost Intelligence)</option>
                 </select>
               </div>
 
@@ -200,7 +199,7 @@ export default function Register() {
       {/* FOOTER */}
       <footer className="relative z-10 w-full border-t border-slate-200/80 bg-white/70 backdrop-blur-md py-3 px-4 sm:px-6 lg:px-20 text-center">
         <p className="text-xs text-slate-500">
-          SehatSaarthi National Digital Health Network • Ministry of Health &amp; Family Welfare, Govt. of India
+          SehatSaarthi • Smart Healthcare Navigator &amp; Intelligent Medical Cost Optimization Platform
         </p>
       </footer>
     </div>
