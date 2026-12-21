@@ -169,7 +169,7 @@ export default function Assistant() {
                 <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] font-black uppercase tracking-wider ${u.cls}`}>
                   <span className="material-symbols-outlined text-[14px]">{u.icon}</span>{u.label}
                 </span>
-                <span className="text-[10px] font-black text-slate-400 uppercase">{triage.engine === 'gemini' ? 'Gemini AI' : 'Rule engine'}</span>
+                <span className="text-[10px] font-black text-slate-400 uppercase">{triage.engine === 'gemini' ? 'AI-guided' : 'Quick guide'}</span>
               </div>
 
               {triage.urgency === 'emergency' && (

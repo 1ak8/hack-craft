@@ -10,7 +10,7 @@ const MODULES = [
   { to: '/patient/find-care', icon: 'local_hospital', title: 'Find Care', desc: 'Map-based hospital & doctor discovery with smart filters.', tint: 'from-indigo-600 to-blue-500' },
   { to: '/patient/compare', icon: 'compare_arrows', title: 'Compare Hospitals', desc: 'Side-by-side costs, ranking & reasons for the recommendation.', tint: 'from-violet-600 to-fuchsia-500' },
   { to: '/patient/plans', icon: 'event_note', title: 'My Healthcare Plans', desc: 'Budget, expenses, reminders & AI care journey planner.', tint: 'from-amber-500 to-orange-500' },
-  { to: '/patient/reports', icon: 'lab_profile', title: 'Report Analyzer', desc: 'OCR + plain-language summary of reports & questions for your doctor.', tint: 'from-emerald-600 to-teal-500' },
+  { to: '/patient/reports', icon: 'lab_profile', title: 'Report Analyzer', desc: 'Report ka photo ya text dein — simple summary aur doctor ke liye sawaal.', tint: 'from-emerald-600 to-teal-500' },
   { to: '/patient/claim-check', icon: 'fact_check', title: 'Claim / Bill Check', desc: 'Detect misleading health claims, ads & suspicious bills.', tint: 'from-rose-600 to-pink-500' },
   { to: '/patient/emergency', icon: 'emergency', title: 'Emergency Care', desc: 'Nearest 24×7 emergency hospitals, one-tap call & directions.', tint: 'from-red-600 to-rose-500' },
 ];

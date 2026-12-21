@@ -116,7 +116,7 @@ export default function ClaimCheck() {
               {busy ? <span className="material-symbols-outlined text-[20px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[20px]">fact_check</span>}
               {busy ? 'Checking reliability…' : 'Check reliability'}
             </button>
-            <p className="text-[10px] font-semibold text-slate-400 text-center leading-relaxed">Hybrid engine: rule-based red-flag detection + Gemini AI. Ye legal ya medical verification nahi hai.</p>
+            <p className="text-[10px] font-semibold text-slate-400 text-center leading-relaxed">AI + red-flag rules se check kiya jaata hai. Ye legal ya medical verification nahi hai.</p>
           </form>
         </section>
 

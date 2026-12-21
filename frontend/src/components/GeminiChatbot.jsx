@@ -228,7 +228,7 @@ const GeminiChatbot = () => {
               </div>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span className="text-[10px] text-teal-200/90 font-bold">Cost &amp; Care Guide • Gemini AI</span>
+                <span className="text-[10px] text-teal-200/90 font-bold">Cost &amp; Care Guide • Always On</span>
               </div>
             </div>
             <div className="flex items-center gap-1.5">

@@ -16,7 +16,7 @@ const LANGS = ['Hinglish', 'Hindi', 'English'];
 const SOURCE_LABEL = {
   sample: { label: 'Synthetic sample', cls: 'bg-violet-50 text-violet-700 border-violet-200', icon: 'science' },
   text: { label: 'Pasted text', cls: 'bg-sky-50 text-sky-700 border-sky-200', icon: 'edit_note' },
-  image: { label: 'Image OCR', cls: 'bg-amber-50 text-amber-800 border-amber-200', icon: 'image' },
+  image: { label: 'Photo', cls: 'bg-amber-50 text-amber-800 border-amber-200', icon: 'image' },
 };
 
 export default function ReportAnalyzer() {
@@ -139,7 +139,7 @@ export default function ReportAnalyzer() {
       icon="document_scanner"
       actions={
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-violet-50 text-violet-800 border border-violet-200">
-          <span className="material-symbols-outlined text-[13px]">auto_awesome</span> Gemini Vision + OCR
+          <span className="material-symbols-outlined text-[13px]">auto_awesome</span> Photo &amp; Text Reader
         </span>
       }
     >
@@ -191,13 +191,13 @@ export default function ReportAnalyzer() {
 
             {/* Image upload */}
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Upload report photo (OCR)</label>
+              <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Upload report photo</label>
               {image ? (
                 <div className="rounded-xl border border-teal-300 bg-teal-50 p-3 flex items-center gap-3">
                   <img src={image.dataUrl} alt="Report preview" className="w-16 h-16 rounded-lg object-cover border border-teal-200 bg-white" />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-black text-slate-900 truncate">{image.name}</p>
-                    <p className="text-[10.5px] font-bold text-teal-700">{(image.size / 1024).toFixed(0)} KB · AI will OCR this image</p>
+                    <p className="text-[10.5px] font-bold text-teal-700">{(image.size / 1024).toFixed(0)} KB · AI is photo ko padhega</p>
                   </div>
                   <button type="button" onClick={clearImage} className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 flex items-center justify-center"><span className="material-symbols-outlined text-[18px]">close</span></button>
                 </div>
@@ -221,7 +221,7 @@ export default function ReportAnalyzer() {
                 )}
               </div>
               <textarea rows={5} value={text} onChange={(e) => onTextChange(e.target.value)} placeholder="Paste values from your lab report / prescription / bill here…" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 resize-y" />
-              <p className="mt-1 text-[10px] font-semibold text-slate-400">Tip: image upload aur text dono ho to AI image ko OCR karke text ke saath padhega.</p>
+              <p className="mt-1 text-[10px] font-semibold text-slate-400">Tip: photo aur text dono ho to AI dono ko padhkar behtar summary dega.</p>
             </div>
 
             {err && <ErrorBox message={err} />}
@@ -238,8 +238,8 @@ export default function ReportAnalyzer() {
           <div ref={resultRef} className="scroll-mt-24">
             {busy && (
               <div className="glass-card rounded-2xl p-8">
-                <Spinner label={source === 'image' ? 'Running OCR and simplifying your report…' : 'Simplifying your report…'} />
-                <p className="text-center text-[11px] font-semibold text-slate-400 -mt-4">Gemini kabhi-kabhi 10–20 second le sakta hai. Please wait…</p>
+                <Spinner label={source === 'image' ? 'Report padhi ja rahi hai, simple bhasha mein samjha rahe hain…' : 'Report simplify ki ja rahi hai…'} />
+                <p className="text-center text-[11px] font-semibold text-slate-400 -mt-4">Report padhne mein 10–20 second lag sakte hain. Please wait…</p>
               </div>
             )}
             {!busy && !result && (
@@ -249,7 +249,7 @@ export default function ReportAnalyzer() {
                 <p className="text-xs text-slate-500 font-medium mt-1 max-w-lg mx-auto">AI aapko simple language me batayega ki report me kya likha hai, kaunsi values normal range se bahar hain, kya risk flags hain aur doctor se kya poochna chahiye.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4 text-left">
                   {[
-                    { i: 'image', t: 'Photo OCR', d: 'Report ki photo se text nikalta hai' },
+                    { i: 'image', t: 'Photo se padhein', d: 'Report ki photo upload karein, AI text padhkar samjhata hai' },
                     { i: 'translate', t: 'Simple summary', d: 'Hinglish / Hindi / English me' },
                     { i: 'quiz', t: 'Doctor questions', d: 'Consultation ke liye ready' },
                   ].map((x) => (
@@ -381,7 +381,7 @@ function ResultCard({ doc, showExtracted, onToggleExtracted }) {
           <div>
             <button onClick={onToggleExtracted} className="text-[11px] font-black text-teal-700 hover:underline flex items-center gap-1">
               <span className="material-symbols-outlined text-[17px]">{showExtracted ? 'expand_less' : 'expand_more'}</span>
-              {showExtracted ? 'Hide' : 'Show'} extracted text {doc.source === 'image' ? '(OCR output)' : ''}
+              {showExtracted ? 'Hide' : 'Show'} extracted text {doc.source === 'image' ? '(photo se nikala gaya text)' : ''}
             </button>
             {showExtracted && (
               <pre className="mt-2 rounded-xl bg-slate-900 text-slate-100 p-3.5 text-[11px] font-mono whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto">{doc.extractedText}</pre>

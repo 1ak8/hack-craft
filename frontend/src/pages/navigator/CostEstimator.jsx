@@ -200,8 +200,8 @@ export default function CostEstimator() {
               {loading === 'estimate' ? 'Calculating…' : 'Estimate Cost'}
             </button>
             <button onClick={runPredict} disabled={!!loading} className="mt-2 w-full h-11 rounded-xl bg-white border border-teal-300 text-teal-800 text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-60 hover:bg-teal-50 transition-all">
-              {loading === 'predict' ? <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">model_training</span>}
-              {loading === 'predict' ? 'Running ML model…' : 'ML Cost Prediction'}
+              {loading === 'predict' ? <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">auto_awesome</span>}
+              {loading === 'predict' ? 'Calculating smart estimate…' : 'Smart AI Estimate'}
             </button>
             {err && <p className="mt-2 text-xs font-bold text-rose-700">{err}</p>}
             {planMsg && <p className="mt-2 text-xs font-bold text-emerald-700">{planMsg}</p>}
@@ -383,12 +383,12 @@ export default function CostEstimator() {
                   <div className="bg-gradient-to-br from-indigo-800 to-sky-600 text-white p-5 sm:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <p className="text-[10px] font-black uppercase tracking-widest text-sky-100">ML predicted cost · {prediction.treatment.name}</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-sky-100">Smart estimate · {prediction.treatment.name}</p>
                         <p className="font-heading font-black text-3xl sm:text-4xl mt-1.5">{inr(prediction.prediction.low)} – {inr(prediction.prediction.high)}</p>
-                        <p className="text-sky-50/90 text-xs font-bold mt-1">Predicted point estimate: <span className="text-white">{inr(prediction.prediction.mid)}</span></p>
+                        <p className="text-sky-50/90 text-xs font-bold mt-1">Most likely cost: <span className="text-white">{inr(prediction.prediction.mid)}</span></p>
                       </div>
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 text-indigo-800 border border-indigo-200 text-[10px] font-black uppercase tracking-wider">
-                        <span className="material-symbols-outlined text-[14px]">model_training</span> {prediction.model.algorithm.split('(')[0].trim()}
+                        <span className="material-symbols-outlined text-[14px]">auto_awesome</span> AI-assisted · Indicative
                       </span>
                     </div>
                   </div>
@@ -418,12 +418,12 @@ export default function CostEstimator() {
                     </ul>
                   </div>
                   <div className="glass-card rounded-2xl p-5">
-                    <h3 className="font-heading font-black text-base text-slate-900 flex items-center gap-2 mb-3"><span className="material-symbols-outlined text-indigo-700">analytics</span> Model card</h3>
+                    <h3 className="font-heading font-black text-base text-slate-900 flex items-center gap-2 mb-3"><span className="material-symbols-outlined text-indigo-700">analytics</span> Estimate accuracy &amp; source</h3>
                     <div className="grid grid-cols-3 gap-3">
                       {[
-                        { l: 'R² score', v: prediction.model.r2 },
-                        { l: 'MAE', v: inr(prediction.model.mae) },
-                        { l: 'MAPE', v: `${prediction.model.mape}%` },
+                        { l: 'Accuracy', v: prediction.model.r2 },
+                        { l: 'Avg. error', v: inr(prediction.model.mae) },
+                        { l: 'Error %', v: `${prediction.model.mape}%` },
                       ].map((m) => (
                         <div key={m.l} className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
                           <p className="font-heading font-black text-lg text-slate-900">{m.v}</p>
@@ -431,8 +431,8 @@ export default function CostEstimator() {
                         </div>
                       ))}
                     </div>
-                    <p className="mt-3 text-[11px] font-semibold text-slate-600 leading-relaxed"><span className="font-black text-slate-800">Algorithm:</span> {prediction.model.algorithm}</p>
-                    <p className="mt-1 text-[11px] font-semibold text-slate-600 leading-relaxed"><span className="font-black text-slate-800">Trained on:</span> {prediction.model.samples?.toLocaleString('en-IN')} synthetic samples · {prediction.model.trainedAt?.slice(0, 10)}</p>
+                    <p className="mt-3 text-[11px] font-semibold text-slate-600 leading-relaxed"><span className="font-black text-slate-800">Method:</span> {prediction.model.algorithm}</p>
+                    <p className="mt-1 text-[11px] font-semibold text-slate-600 leading-relaxed"><span className="font-black text-slate-800">Based on:</span> {prediction.model.samples?.toLocaleString('en-IN')} synthetic samples · {prediction.model.trainedAt?.slice(0, 10)}</p>
                     <p className="mt-2 text-[10px] font-semibold text-slate-400 leading-relaxed">{prediction.disclaimer}</p>
                   </div>
                 </div>
