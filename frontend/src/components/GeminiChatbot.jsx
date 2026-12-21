@@ -10,6 +10,7 @@ const QUICK_PROMPTS = [
   { text: 'Cataract operation ka approximate kharcha kitna aayega?', icon: 'payments' },
   { text: 'Sasta aur accha hospital kaise compare karun?', icon: 'compare_arrows' },
   { text: 'Mere report ka matlab simple language mein samjhao', icon: 'document_scanner' },
+  { text: 'Hospital bill ya claim fraud kaise check karun?', icon: 'verified_user' },
   { text: 'Emergency helpline number kya hai?', icon: 'emergency' },
 ];
 
@@ -211,7 +212,7 @@ const GeminiChatbot = () => {
         )}
       </button>
 
-      {/* High-Tech Clinical AI Chat Window */}
+      {/* High-Tech Navigator AI Chat Window */}
       {isOpen && (
         <div className="fixed bottom-24 right-6 z-[199] w-[390px] max-w-[calc(100vw-2.5rem)] h-[580px] max-h-[calc(100vh-8rem)] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col animate-fadeIn">
 
@@ -223,11 +224,11 @@ const GeminiChatbot = () => {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <h4 className="text-sm font-black text-white font-heading tracking-tight">SehatSaarthi AI</h4>
-                <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">v2.5</span>
+                <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">Navigator</span>
               </div>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span className="text-[10px] text-teal-200/90 font-bold">Bilingual Voice • Medical LLM</span>
+                <span className="text-[10px] text-teal-200/90 font-bold">Cost &amp; Care Guide • Gemini AI</span>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
@@ -296,7 +297,7 @@ const GeminiChatbot = () => {
                 <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-xs px-4 py-3 shadow-xs">
                   <div className="flex items-center gap-2">
                     <span className="material-symbols-outlined text-teal-600 text-[18px] animate-spin">progress_activity</span>
-                    <span className="text-xs text-slate-600 font-bold">Analyzing clinical request...</span>
+                    <span className="text-xs text-slate-600 font-bold">Finding the right care &amp; cost...</span>
                   </div>
                 </div>
               </div>
@@ -304,7 +305,7 @@ const GeminiChatbot = () => {
 
             {messages.length === 1 && (
               <div className="space-y-2 pt-2">
-                <p className="text-[10px] text-slate-400 font-black uppercase tracking-wider px-1">Frequent Inquiries</p>
+                <p className="text-[10px] text-slate-400 font-black uppercase tracking-wider px-1">Try Asking</p>
                 {QUICK_PROMPTS.map((prompt, i) => (
                   <button
                     key={i}
@@ -389,7 +390,7 @@ const GeminiChatbot = () => {
               </button>
             </div>
             <p className="text-[10px] text-slate-400 mt-2 text-center font-medium">
-              Ayushman Bharat Verified AI Companion • Medical emergency mein 108 dial karein
+              Cost estimates are indicative only • Emergency mein 108 dial karein
             </p>
           </div>
         </div>
