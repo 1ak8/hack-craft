@@ -35,7 +35,16 @@ const io = new Server(server, {
 });
 
 app.use(helmet());
-app.use(cors({ origin: process.env.ALLOWED_ORIGIN || '*', credentials: true }));
+// ALLOWED_ORIGIN can be a single origin or a comma-separated list, e.g.
+// "https://hack-craft.vercel.app,https://hack-craft-git-main.vercel.app"
+const allowedOrigins = (process.env.ALLOWED_ORIGIN || '*').split(',').map((o) => o.trim()).filter(Boolean);
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return cb(null, true);
+    return cb(null, false);
+  },
+  credentials: true,
+}));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 

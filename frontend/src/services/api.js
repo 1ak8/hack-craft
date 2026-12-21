@@ -1,6 +1,9 @@
 import axios from 'axios';
 
-const api = axios.create({ baseURL: '/api' });
+// In production (Vercel) point this to the deployed Render backend, e.g.
+// VITE_API_URL=https://sehatsaarthi-api.onrender.com/api
+// In local dev it stays '/api' and Vite proxies it to http://localhost:5000.
+const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api' });
 
 // In-memory cache for GET requests
 const cache = new Map();

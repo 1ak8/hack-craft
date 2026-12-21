@@ -47,7 +47,11 @@ export const AuthProvider = ({ children }) => {
 
   const connectSocket = (userData) => {
     if (socket?.connected) return;
-    socket = io('http://localhost:5000', { transports: ['websocket', 'polling'] });
+    // In production set VITE_SOCKET_URL to the Render backend origin (no trailing /api),
+    // e.g. https://sehatsaarthi-api.onrender.com. Locally it defaults to localhost:5000.
+    const socketUrl = import.meta.env.VITE_SOCKET_URL
+      || (import.meta.env.DEV ? 'http://localhost:5000' : window.location.origin);
+    socket = io(socketUrl, { transports: ['websocket', 'polling'] });
     socket.on('connect', () => {
       socket.emit('join', userData.role);
       if (userData.role === 'patient') socket.emit('join', 'patient');
