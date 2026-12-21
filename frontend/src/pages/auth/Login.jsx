@@ -221,7 +221,7 @@ export default function Login() {
             {/* High-Tech Illustration & HUD Badge */}
             <div className="relative w-full max-w-xl bg-white p-2.5 rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/40 transition-all hover:shadow-xl group">
               <div className="w-full h-[180px] sm:h-[240px] lg:h-[280px] rounded-2xl overflow-hidden bg-gradient-to-br from-teal-50 via-sky-50 to-emerald-50 flex items-center justify-center relative">
-                <img src="/images/auth-hero.jpg" alt="SehatSaarthi Smart Healthcare Navigator" className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" />
+                <img src="/images/auth-hero-navigator.svg" alt="Indian family comparing treatment costs on SehatSaarthi Smart Healthcare Navigator" className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
               </div>
               

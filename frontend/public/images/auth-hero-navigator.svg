@@ -1,0 +1,298 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 590" width="1200" height="590">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF5EA"/>
+      <stop offset="1" stop-color="#F5ECDC"/>
+    </linearGradient>
+    <linearGradient id="sofa" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#33A99B"/>
+      <stop offset="1" stop-color="#23897E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="590" fill="url(#wall)"/>
+  <circle cx="1090" cy="60" r="150" fill="#FBEFD6" opacity="0.8"/>
+  <circle cx="120" cy="40" r="120" fill="#E7F3EF" opacity="0.7"/>
+
+  <!-- Clouds -->
+  <g fill="#FFFFFF" opacity="0.85">
+    <ellipse cx="640" cy="62" rx="42" ry="16"/>
+    <ellipse cx="672" cy="52" rx="30" ry="18"/>
+    <ellipse cx="606" cy="54" rx="26" ry="14"/>
+    <ellipse cx="900" cy="96" rx="34" ry="13"/>
+    <ellipse cx="926" cy="88" rx="24" ry="14"/>
+  </g>
+
+  <!-- Floor -->
+  <rect y="455" width="1200" height="135" fill="#EFE2CD"/>
+  <path d="M0 455 H1200" stroke="#E2D1B5" stroke-width="3"/>
+  <g stroke="#E4D3B8" stroke-width="2" opacity="0.8">
+    <path d="M120 455 L60 590"/>
+    <path d="M300 455 L280 590"/>
+    <path d="M480 455 L500 590"/>
+    <path d="M660 455 L700 590"/>
+    <path d="M840 455 L900 590"/>
+    <path d="M1020 455 L1110 590"/>
+    <path d="M0 505 H1200"/>
+  </g>
+
+  <!-- Tree behind hospital -->
+  <g>
+    <ellipse cx="440" cy="458" rx="70" ry="10" fill="#E0CFB2" opacity="0.6"/>
+    <rect x="428" y="300" width="24" height="158" rx="8" fill="#A9744F"/>
+    <path d="M440 360 Q400 340 388 300" stroke="#A9744F" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <circle cx="440" cy="245" r="74" fill="#7FB685"/>
+    <circle cx="392" cy="280" r="46" fill="#6AA373"/>
+    <circle cx="486" cy="282" r="44" fill="#6AA373"/>
+    <circle cx="420" cy="212" r="34" fill="#8FC294" opacity="0.8"/>
+  </g>
+
+  <!-- Hospital -->
+  <g>
+    <ellipse cx="190" cy="462" rx="160" ry="12" fill="#E0CFB2" opacity="0.65"/>
+    <rect x="60" y="150" width="260" height="305" rx="12" fill="#FFFFFF" stroke="#E8DCC8" stroke-width="3"/>
+    <rect x="48" y="130" width="284" height="28" rx="14" fill="#1F7A70"/>
+    <rect x="60" y="152" width="260" height="20" rx="8" fill="#2A9D8F"/>
+    <!-- Cross sign -->
+    <circle cx="190" cy="222" r="36" fill="#FDECE7" stroke="#E76F51" stroke-width="4"/>
+    <rect x="179" y="203" width="22" height="38" rx="5" fill="#E76F51"/>
+    <rect x="171" y="211" width="38" height="22" rx="5" fill="#E76F51"/>
+    <!-- Windows -->
+    <g fill="#CDEBE6" stroke="#2A9D8F" stroke-width="3">
+      <rect x="86" y="284" width="46" height="40" rx="7"/>
+      <rect x="248" y="284" width="46" height="40" rx="7"/>
+      <rect x="86" y="340" width="46" height="40" rx="7"/>
+      <rect x="248" y="340" width="46" height="40" rx="7"/>
+    </g>
+    <g stroke="#2A9D8F" stroke-width="2.5" opacity="0.6">
+      <path d="M109 284 V324 M86 304 H132"/>
+      <path d="M271 284 V324 M248 304 H294"/>
+      <path d="M109 340 V380 M86 360 H132"/>
+      <path d="M271 340 V380 M248 360 H294"/>
+    </g>
+    <!-- Door -->
+    <rect x="160" y="356" width="60" height="99" rx="8" fill="#2A9D8F"/>
+    <rect x="172" y="370" width="36" height="30" rx="5" fill="#CDEBE6"/>
+    <circle cx="209" cy="410" r="3.5" fill="#F2C14E"/>
+    <!-- Steps -->
+    <rect x="142" y="455" width="96" height="10" rx="5" fill="#D9C7A8"/>
+    <rect x="130" y="465" width="120" height="10" rx="5" fill="#CDB894"/>
+    <!-- Tiny board on roof -->
+    <rect x="152" y="104" width="76" height="28" rx="10" fill="#F2C14E"/>
+    <circle cx="190" cy="118" r="9" fill="#FFFFFF"/>
+    <path d="M190 112 V124 M184 118 H196" stroke="#1F7A70" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Route dotted line from phone to hospital -->
+  <path d="M1070 250 Q 800 60 392 150" fill="none" stroke="#2A9D8F" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="1 14" opacity="0.75"/>
+  <!-- Location pin -->
+  <g transform="translate(372 132)">
+    <path d="M0 40 C -22 14 -26 -2 -26 -14 A 26 26 0 1 1 26 -14 C 26 -2 22 14 0 40 Z" fill="#E76F51"/>
+    <circle cx="0" cy="-14" r="10" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Sofa -->
+  <g>
+    <ellipse cx="870" cy="542" rx="320" ry="16" fill="#E0CFB2" opacity="0.7"/>
+    <rect x="580" y="298" width="572" height="124" rx="28" fill="url(#sofa)"/>
+    <rect x="596" y="312" width="262" height="96" rx="20" fill="#3BB0A1" opacity="0.55"/>
+    <rect x="874" y="312" width="262" height="96" rx="20" fill="#3BB0A1" opacity="0.55"/>
+    <rect x="560" y="406" width="612" height="64" rx="22" fill="#23897E"/>
+    <rect x="570" y="462" width="592" height="40" rx="12" fill="#1F7A70"/>
+    <rect x="598" y="500" width="16" height="34" rx="5" fill="#A9744F"/>
+    <rect x="1108" y="500" width="16" height="34" rx="5" fill="#A9744F"/>
+    <!-- Cushion -->
+    <rect x="1076" y="330" width="56" height="56" rx="16" fill="#F2C14E" transform="rotate(10 1104 358)"/>
+    <rect x="1084" y="342" width="40" height="6" rx="3" fill="#E9A93A" transform="rotate(10 1104 358)"/>
+  </g>
+
+  <!-- ============ FAMILY ============ -->
+
+  <!-- Elderly man -->
+  <g>
+    <ellipse cx="672" cy="546" rx="86" ry="10" fill="#D9C6A8" opacity="0.55"/>
+    <!-- pajama legs -->
+    <rect x="662" y="448" width="26" height="82" rx="11" fill="#F1E9DA"/>
+    <rect x="698" y="448" width="26" height="82" rx="11" fill="#EDE4D3"/>
+    <!-- feet / sandals -->
+    <ellipse cx="676" cy="538" rx="21" ry="9" fill="#B5794B"/>
+    <ellipse cx="712" cy="538" rx="21" ry="9" fill="#B5794B"/>
+    <ellipse cx="676" cy="535" rx="15" ry="6" fill="#E3A879"/>
+    <ellipse cx="712" cy="535" rx="15" ry="6" fill="#E3A879"/>
+    <!-- kurta body -->
+    <rect x="636" y="248" width="72" height="204" rx="26" fill="#F6F0E4" stroke="#E3D7C2" stroke-width="2"/>
+    <!-- kurta hem on lap -->
+    <rect x="628" y="414" width="102" height="46" rx="20" fill="#F6F0E4" stroke="#E3D7C2" stroke-width="2"/>
+    <!-- arm resting on lap -->
+    <path d="M702 284 Q724 340 726 404" fill="none" stroke="#F6F0E4" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="727" cy="408" r="11" fill="#E3A879"/>
+    <!-- neck -->
+    <rect x="662" y="232" width="20" height="24" rx="6" fill="#D99A6C"/>
+    <!-- head -->
+    <circle cx="672" cy="202" r="38" fill="#E3A879"/>
+    <!-- ears -->
+    <circle cx="634" cy="206" r="7" fill="#D99A6C"/>
+    <circle cx="710" cy="206" r="7" fill="#D99A6C"/>
+    <!-- beard -->
+    <path d="M650 218 Q672 260 694 218 Q690 250 672 254 Q654 250 650 218 Z" fill="#E2DCD1"/>
+    <!-- mustache -->
+    <rect x="659" y="221" width="26" height="8" rx="4" fill="#CFC8BB"/>
+    <!-- eyes & brows -->
+    <circle cx="659" cy="200" r="3.4" fill="#2B2623"/>
+    <circle cx="685" cy="200" r="3.4" fill="#2B2623"/>
+    <path d="M651 189 Q659 185 667 189 M677 189 Q685 185 693 189" fill="none" stroke="#B9B2A6" stroke-width="3" stroke-linecap="round"/>
+    <!-- turban -->
+    <path d="M632 190 Q638 140 672 138 Q706 140 712 190 Q692 178 672 178 Q652 178 632 190 Z" fill="#E9963E"/>
+    <path d="M632 190 Q672 170 712 190 L709 203 Q672 184 635 203 Z" fill="#F2B25C"/>
+    <path d="M650 168 Q672 152 696 168" fill="none" stroke="#D9822B" stroke-width="4" stroke-linecap="round"/>
+    <path d="M642 180 Q672 164 702 180" fill="none" stroke="#D9822B" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+  </g>
+
+  <!-- Woman -->
+  <g>
+    <ellipse cx="812" cy="546" rx="96" ry="10" fill="#D9C6A8" opacity="0.55"/>
+    <!-- feet -->
+    <ellipse cx="778" cy="538" rx="19" ry="8" fill="#B5794B"/>
+    <ellipse cx="838" cy="538" rx="19" ry="8" fill="#B5794B"/>
+    <ellipse cx="778" cy="535" rx="13" ry="5" fill="#D99A6C"/>
+    <ellipse cx="838" cy="535" rx="13" ry="5" fill="#D99A6C"/>
+    <!-- blouse torso -->
+    <rect x="780" y="254" width="56" height="100" rx="22" fill="#B5543F"/>
+    <!-- neck -->
+    <rect x="797" y="234" width="20" height="26" rx="6" fill="#D99A6C"/>
+    <!-- saree legs / lap -->
+    <path d="M752 424 Q810 402 866 424 L882 506 Q884 526 860 528 L762 528 Q740 526 742 506 Z" fill="#5E8C61"/>
+    <path d="M746 500 Q810 520 880 500 L878 520 Q810 540 748 520 Z" fill="#E9C46A"/>
+    <path d="M760 470 Q812 486 870 470" fill="none" stroke="#4E7A52" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+    <!-- saree pallu across torso -->
+    <path d="M772 262 L806 246 L838 262 L856 300 L862 420 Q820 440 778 424 L762 300 Z" fill="#5E8C61"/>
+    <path d="M806 246 L838 262 L856 300 L862 420" fill="none" stroke="#E9C46A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M782 330 Q800 338 818 330 M786 372 Q806 380 826 372" fill="none" stroke="#4E7A52" stroke-width="3.5" stroke-linecap="round" opacity="0.7"/>
+    <!-- arm -->
+    <path d="M786 282 Q776 344 796 396" fill="none" stroke="#B5543F" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="800" cy="404" r="11" fill="#E3A879"/>
+    <!-- bangles -->
+    <path d="M786 388 Q796 394 808 390" fill="none" stroke="#E9C46A" stroke-width="5" stroke-linecap="round"/>
+    <!-- head -->
+    <circle cx="806" cy="208" r="35" fill="#E3A879"/>
+    <!-- hair -->
+    <path d="M770 210 Q765 164 806 162 Q847 164 842 210 Q836 184 806 182 Q776 184 770 210 Z" fill="#2B2623"/>
+    <circle cx="849" cy="184" r="15" fill="#2B2623"/>
+    <circle cx="846" cy="180" r="5" fill="#E9C46A"/>
+    <!-- ears / earrings -->
+    <circle cx="772" cy="216" r="6" fill="#D99A6C"/>
+    <circle cx="840" cy="216" r="6" fill="#D99A6C"/>
+    <circle cx="772" cy="227" r="5" fill="#F2C14E"/>
+    <circle cx="840" cy="227" r="5" fill="#F2C14E"/>
+    <!-- face -->
+    <circle cx="806" cy="196" r="3.2" fill="#D64545"/>
+    <circle cx="793" cy="208" r="3.2" fill="#2B2623"/>
+    <circle cx="819" cy="208" r="3.2" fill="#2B2623"/>
+    <path d="M786 199 Q793 195 800 199 M812 199 Q819 195 826 199" fill="none" stroke="#2B2623" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M796 221 Q806 229 816 221" fill="none" stroke="#B5543F" stroke-width="3" stroke-linecap="round"/>
+    <!-- necklace -->
+    <path d="M790 248 Q806 266 822 248" fill="none" stroke="#F2C14E" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="806" cy="262" r="4.5" fill="#F2C14E"/>
+  </g>
+
+  <!-- Child on lap -->
+  <g>
+    <!-- tee -->
+    <rect x="850" y="356" width="42" height="60" rx="18" fill="#F2C14E"/>
+    <!-- legs -->
+    <rect x="852" y="404" width="17" height="38" rx="8" fill="#2F4A6D"/>
+    <rect x="872" y="404" width="17" height="38" rx="8" fill="#2F4A6D"/>
+    <ellipse cx="860" cy="444" rx="12" ry="6" fill="#E3A879"/>
+    <ellipse cx="880" cy="444" rx="12" ry="6" fill="#E3A879"/>
+    <!-- arms -->
+    <path d="M852 372 Q838 384 836 398" fill="none" stroke="#F2C14E" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="836" cy="402" r="7.5" fill="#E3A879"/>
+    <path d="M888 372 Q902 362 910 354" fill="none" stroke="#F2C14E" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="913" cy="351" r="7.5" fill="#E3A879"/>
+    <!-- head -->
+    <circle cx="870" cy="328" r="27" fill="#E3A879"/>
+    <path d="M843 328 Q840 296 870 296 Q900 296 897 328 Q888 310 870 309 Q852 310 843 328 Z" fill="#2B2623"/>
+    <circle cx="861" cy="329" r="2.8" fill="#2B2623"/>
+    <circle cx="879" cy="329" r="2.8" fill="#2B2623"/>
+    <path d="M862 339 Q870 346 878 339" fill="none" stroke="#B5543F" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="852" cy="338" r="4.5" fill="#F2A6A0" opacity="0.7"/>
+    <circle cx="888" cy="338" r="4.5" fill="#F2A6A0" opacity="0.7"/>
+  </g>
+
+  <!-- Young man holding phone -->
+  <g>
+    <ellipse cx="1004" cy="546" rx="90" ry="10" fill="#D9C6A8" opacity="0.55"/>
+    <!-- legs -->
+    <rect x="972" y="448" width="28" height="82" rx="11" fill="#2F4A6D"/>
+    <rect x="1008" y="448" width="28" height="82" rx="11" fill="#2B4466"/>
+    <!-- feet -->
+    <ellipse cx="986" cy="538" rx="22" ry="9" fill="#B5794B"/>
+    <ellipse cx="1022" cy="538" rx="22" ry="9" fill="#B5794B"/>
+    <ellipse cx="986" cy="535" rx="15" ry="6" fill="#E3A879"/>
+    <ellipse cx="1022" cy="535" rx="15" ry="6" fill="#E3A879"/>
+    <!-- kurta -->
+    <rect x="956" y="252" width="82" height="200" rx="26" fill="#8A9A5B"/>
+    <rect x="950" y="416" width="112" height="46" rx="20" fill="#8A9A5B"/>
+    <path d="M984 252 L997 272 L1010 252 Z" fill="#E3A879"/>
+    <!-- left arm resting -->
+    <path d="M964 286 Q948 344 948 404" fill="none" stroke="#8A9A5B" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="948" cy="410" r="11" fill="#E3A879"/>
+    <!-- right arm raised -->
+    <path d="M1030 288 Q1062 330 1070 362" fill="none" stroke="#8A9A5B" stroke-width="23" stroke-linecap="round"/>
+    <path d="M1070 362 Q1086 340 1096 320" fill="none" stroke="#8A9A5B" stroke-width="20" stroke-linecap="round"/>
+    <circle cx="1100" cy="314" r="12" fill="#E3A879"/>
+    <!-- phone -->
+    <g transform="rotate(-8 1104 280)">
+      <rect x="1076" y="226" width="56" height="96" rx="11" fill="#1F2937"/>
+      <rect x="1081" y="233" width="46" height="82" rx="7" fill="#EAF7F4"/>
+      <rect x="1086" y="239" width="36" height="15" rx="4" fill="#2A9D8F"/>
+      <text x="1104" y="275" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#1F7A70">₹</text>
+      <rect x="1087" y="282" width="22" height="3.5" rx="1.75" fill="#B8DCD6"/>
+      <rect x="1087" y="298" width="8" height="12" rx="2" fill="#2A9D8F"/>
+      <rect x="1098" y="292" width="8" height="18" rx="2" fill="#2A9D8F"/>
+      <rect x="1109" y="286" width="8" height="24" rx="2" fill="#E9C46A"/>
+    </g>
+    <!-- neck -->
+    <rect x="987" y="228" width="20" height="26" rx="6" fill="#D99A6C"/>
+    <!-- head -->
+    <circle cx="996" cy="200" r="37" fill="#E3A879"/>
+    <circle cx="958" cy="204" r="7" fill="#D99A6C"/>
+    <circle cx="1034" cy="204" r="7" fill="#D99A6C"/>
+    <!-- hair -->
+    <path d="M958 200 Q953 154 996 152 Q1039 154 1034 200 Q1027 172 996 170 Q965 172 958 200 Z" fill="#2B2623"/>
+    <!-- face -->
+    <circle cx="983" cy="200" r="3.4" fill="#2B2623"/>
+    <circle cx="1009" cy="200" r="3.4" fill="#2B2623"/>
+    <path d="M975 190 Q983 186 991 190 M1001 190 Q1009 186 1017 190" fill="none" stroke="#2B2623" stroke-width="3" stroke-linecap="round"/>
+    <path d="M985 214 Q996 224 1007 214" fill="none" stroke="#B5543F" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M993 208 Q996 211 999 208" fill="none" stroke="#C98B5E" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Savings jar (foreground left) -->
+  <g>
+    <ellipse cx="186" cy="556" rx="44" ry="8" fill="#D9C6A8" opacity="0.6"/>
+    <rect x="158" y="492" width="56" height="62" rx="12" fill="#CDEBE6" stroke="#2A9D8F" stroke-width="3"/>
+    <rect x="153" y="480" width="66" height="16" rx="7" fill="#2A9D8F"/>
+    <circle cx="176" cy="534" r="10" fill="#F2C14E" stroke="#D9A23A" stroke-width="2"/>
+    <circle cx="196" cy="534" r="10" fill="#F2C14E" stroke="#D9A23A" stroke-width="2"/>
+    <circle cx="186" cy="516" r="11" fill="#F6CE6B" stroke="#D9A23A" stroke-width="2"/>
+    <text x="186" y="520.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#8A5A12">₹</text>
+  </g>
+
+  <!-- Potted plant (foreground left corner) -->
+  <g>
+    <ellipse cx="56" cy="584" rx="52" ry="9" fill="#D9C6A8" opacity="0.6"/>
+    <path d="M28 522 L88 522 L80 580 Q58 588 36 580 Z" fill="#E9963E"/>
+    <rect x="22" y="512" width="72" height="16" rx="8" fill="#D9822B"/>
+    <g fill="#6AA373">
+      <ellipse cx="44" cy="478" rx="14" ry="34" transform="rotate(-28 44 478)"/>
+      <ellipse cx="72" cy="474" rx="14" ry="36" transform="rotate(24 72 474)"/>
+      <ellipse cx="58" cy="460" rx="13" ry="38"/>
+    </g>
+    <g fill="#8FC294">
+      <ellipse cx="50" cy="474" rx="6" ry="22" transform="rotate(-28 50 474)"/>
+      <ellipse cx="68" cy="470" rx="6" ry="22" transform="rotate(24 68 470)"/>
+    </g>
+  </g>
+</svg>
