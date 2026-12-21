@@ -143,47 +143,47 @@ export default function ReportAnalyzer() {
         </span>
       }
     >
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         {/* Input */}
-        <section className="xl:col-span-5 space-y-4">
-          <form onSubmit={submit} className="glass-card rounded-2xl p-5 space-y-4">
+        <section className="xl:col-span-6 flex flex-col">
+          <form onSubmit={submit} className="glass-card rounded-2xl p-5 space-y-4 h-full flex flex-col">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-[10px] font-black uppercase tracking-wider text-slate-500">Try a synthetic sample</label>
-                <span className="text-[10px] font-bold text-violet-600">Demo data · not a real patient</span>
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500">Try a synthetic sample</label>
+                <span className="text-xs font-bold text-violet-600">Demo data · not a real patient</span>
               </div>
-              <div className="space-y-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {samples.map((s) => (
-                  <button key={s.id} type="button" onClick={() => pickSample(s)} className={`w-full text-left px-3 py-2.5 rounded-xl border transition-all flex items-center gap-2.5 ${source === 'sample' && text === s.text ? 'border-violet-500 bg-violet-50 ring-2 ring-violet-500/20' : 'border-slate-200 bg-white hover:border-violet-300'}`}>
-                    <span className="material-symbols-outlined text-violet-700 text-[20px]">description</span>
+                  <button key={s.id} type="button" onClick={() => pickSample(s)} className={`text-left px-3 py-2.5 rounded-xl border transition-all flex items-center gap-2.5 ${source === 'sample' && text === s.text ? 'border-violet-500 bg-violet-50 ring-2 ring-violet-500/20' : 'border-slate-200 bg-white hover:border-violet-300'}`}>
+                    <span className="material-symbols-outlined text-violet-700 text-[20px] shrink-0">description</span>
                     <div className="min-w-0">
-                      <p className="text-xs font-black text-slate-900 leading-snug">{s.title}</p>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Synthetic sample report</p>
+                      <p className="text-xs font-bold text-slate-900 leading-snug truncate">{s.title}</p>
+                      <p className="text-[11px] font-semibold text-slate-400">Sample report</p>
                     </div>
                   </button>
                 ))}
-                {samples.length === 0 && <p className="text-[11px] font-semibold text-slate-400">Loading samples…</p>}
+                {samples.length === 0 && <p className="text-xs font-semibold text-slate-400">Loading samples…</p>}
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="flex-1 h-px bg-slate-200" /><span className="text-[10px] font-black uppercase tracking-wider text-slate-400">or your own document</span><div className="flex-1 h-px bg-slate-200" />
+              <div className="flex-1 h-px bg-slate-200" /><span className="text-xs font-bold uppercase tracking-wider text-slate-400">or your own document</span><div className="flex-1 h-px bg-slate-200" />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="col-span-2">
-                <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Title (optional)</label>
-                <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. CBC report — June" className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Title (optional)</label>
+                <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. CBC report" className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
               </div>
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Document type</label>
-                <select value={kind} onChange={(e) => setKind(e.target.value)} className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Document type</label>
+                <select value={kind} onChange={(e) => setKind(e.target.value)} className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
                   {KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Explain in</label>
-                <select value={language} onChange={(e) => setLanguage(e.target.value)} className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Explain in</label>
+                <select value={language} onChange={(e) => setLanguage(e.target.value)} className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
                   {LANGS.map((l) => <option key={l} value={l}>{l}</option>)}
                 </select>
               </div>
@@ -191,72 +191,71 @@ export default function ReportAnalyzer() {
 
             {/* Image upload */}
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Upload report photo</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Upload report photo</label>
               {image ? (
                 <div className="rounded-xl border border-teal-300 bg-teal-50 p-3 flex items-center gap-3">
                   <img src={image.dataUrl} alt="Report preview" className="w-16 h-16 rounded-lg object-cover border border-teal-200 bg-white" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-black text-slate-900 truncate">{image.name}</p>
-                    <p className="text-[10.5px] font-bold text-teal-700">{(image.size / 1024).toFixed(0)} KB · AI will read this photo</p>
+                    <p className="text-sm font-bold text-slate-900 truncate">{image.name}</p>
+                    <p className="text-xs font-semibold text-teal-700">{(image.size / 1024).toFixed(0)} KB · AI will read this photo</p>
                   </div>
                   <button type="button" onClick={clearImage} className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 flex items-center justify-center"><span className="material-symbols-outlined text-[18px]">close</span></button>
                 </div>
               ) : (
-                <label className="flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-slate-300 bg-white hover:border-teal-400 hover:bg-teal-50/40 px-4 py-5 cursor-pointer transition-colors">
-                  <span className="material-symbols-outlined text-teal-700 text-[28px]">add_photo_alternate</span>
-                  <span className="text-xs font-black text-slate-700">Click to upload report photo</span>
-                  <span className="text-[10px] font-semibold text-slate-400">JPG, PNG or WebP · max 5 MB · clear, well-lit photo works best</span>
+                <label className="flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 bg-white hover:border-teal-400 hover:bg-teal-50/40 px-4 py-4 cursor-pointer transition-colors">
+                  <span className="material-symbols-outlined text-teal-700 text-[26px]">add_photo_alternate</span>
+                  <span className="text-sm font-bold text-slate-700">Click to upload report photo</span>
+                  <span className="text-xs font-medium text-slate-400">JPG, PNG or WebP · max 5 MB</span>
                   <input ref={fileRef} type="file" accept="image/*" onChange={onFile} className="hidden" />
                 </label>
               )}
-              {imageErr && <p className="mt-1.5 text-[11px] font-bold text-rose-700">{imageErr}</p>}
+              {imageErr && <p className="mt-1.5 text-xs font-bold text-rose-700">{imageErr}</p>}
             </div>
 
             {/* Text */}
-            <div>
+            <div className="flex-1 flex flex-col">
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[10px] font-black uppercase tracking-wider text-slate-500">Or paste report text</label>
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500">Or paste report text</label>
                 {source === 'sample' && (
-                  <button type="button" onClick={useSampleSource} className="text-[10px] font-black text-teal-700 hover:underline">Clear sample</button>
+                  <button type="button" onClick={useSampleSource} className="text-xs font-bold text-teal-700 hover:underline">Clear sample</button>
                 )}
               </div>
-              <textarea rows={5} value={text} onChange={(e) => onTextChange(e.target.value)} placeholder="Paste values from your lab report / prescription / bill here…" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 resize-y" />
-              <p className="mt-1 text-[10px] font-semibold text-slate-400">Tip: if you add both a photo and text, AI reads both and gives a better summary.</p>
+              <textarea rows={4} value={text} onChange={(e) => onTextChange(e.target.value)} placeholder="Paste values from your lab report / prescription / bill here…" className="w-full flex-1 min-h-[110px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 resize-y" />
             </div>
 
             {err && <ErrorBox message={err} />}
-            <button type="submit" disabled={busy} className="w-full h-12 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 text-white text-sm font-black flex items-center justify-center gap-2 disabled:opacity-60 hover:shadow-md transition-all">
+            <button type="submit" disabled={busy} className="w-full h-11 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60 hover:shadow-md transition-all">
               {busy ? <span className="material-symbols-outlined text-[20px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[20px]">auto_awesome</span>}
               {busy ? (source === 'image' ? 'Reading image & summarising…' : 'Analysing report…') : 'Analyse & simplify report'}
             </button>
-            <p className="text-[10px] font-semibold text-slate-400 text-center leading-relaxed">AI explanation only — no diagnosis, no prescription. Values are flagged against the reference range. Always consult a doctor.</p>
+            <p className="text-xs font-medium text-slate-400 text-center leading-relaxed">AI explanation only — no diagnosis, no prescription. Always consult a doctor.</p>
           </form>
         </section>
 
         {/* Result + history */}
-        <section className="xl:col-span-7 space-y-5">
+        <section className="xl:col-span-6 flex flex-col gap-5">
           <div ref={resultRef} className="scroll-mt-24">
             {busy && (
               <div className="glass-card rounded-2xl p-8">
                 <Spinner label={source === 'image' ? 'Reading the report and explaining it in simple language…' : 'Simplifying the report…'} />
-                <p className="text-center text-[11px] font-semibold text-slate-400 -mt-4">Reading a report can take 10–20 seconds. Please wait…</p>
+                <p className="text-center text-xs font-semibold text-slate-400 -mt-4">Reading a report can take 10–20 seconds. Please wait…</p>
               </div>
             )}
             {!busy && !result && (
-              <div className="glass-card rounded-2xl p-8 text-center">
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-violet-50 border border-violet-200 flex items-center justify-center"><span className="material-symbols-outlined text-violet-700 text-[30px]">document_scanner</span></div>
+              <div className="glass-card rounded-2xl p-6 text-center">
+                <div className="w-12 h-12 mx-auto rounded-2xl bg-violet-50 border border-violet-200 flex items-center justify-center"><span className="material-symbols-outlined text-violet-700 text-[26px]">document_scanner</span></div>
                 <h3 className="font-heading font-black text-lg text-slate-900 mt-3">Add a photo or text of your report</h3>
-                <p className="text-xs text-slate-500 font-medium mt-1 max-w-lg mx-auto">AI will tell you in simple language what the report says, which values are outside the normal range, what the risk flags are and what to ask your doctor.</p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4 text-left">
+                <p className="text-sm text-slate-600 font-medium mt-1.5 max-w-lg mx-auto">AI will explain what the report says, flag abnormal values, and suggest questions for your doctor.</p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 text-left">
                   {[
-                    { i: 'image', t: 'Read from a photo', d: 'Upload a photo of the report; AI reads the text and explains it' },
-                    { i: 'translate', t: 'Simple summary', d: 'In English or Hindi' },
-                    { i: 'quiz', t: 'Doctor questions', d: 'Stay ready for your consultation' },
+                    { i: 'image', t: 'Read from photo', d: 'Upload a photo; AI reads & explains it' },
+                    { i: 'translate', t: 'Simple summary', d: 'Clear English or Hindi output' },
+                    { i: 'quiz', t: 'Doctor questions', d: 'Stay ready for consultation' },
                   ].map((x) => (
-                    <div key={x.t} className="rounded-xl border border-slate-200 bg-white p-3">
-                      <span className="material-symbols-outlined text-teal-700 text-[20px]">{x.i}</span>
-                      <p className="text-xs font-black text-slate-800 mt-1">{x.t}</p>
-                      <p className="text-[10.5px] font-semibold text-slate-500">{x.d}</p>
+                    <div key={x.t} className="rounded-xl border border-slate-200 bg-white p-3.5">
+                      <span className="material-symbols-outlined text-teal-700 text-[22px]">{x.i}</span>
+                      <p className="text-xs font-bold text-slate-900 mt-1.5">{x.t}</p>
+                      <p className="text-xs font-medium text-slate-500 mt-0.5">{x.d}</p>
                     </div>
                   ))}
                 </div>
@@ -271,15 +270,15 @@ export default function ReportAnalyzer() {
           </div>
 
           {/* History */}
-          <div className="glass-card rounded-2xl p-5">
+          <div className="glass-card rounded-2xl p-5 flex-1">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-heading font-black text-base text-slate-900 flex items-center gap-2"><span className="material-symbols-outlined text-teal-700">history</span> Analysed documents <span className="text-xs font-black text-slate-400">({history.length})</span></h3>
-              <button onClick={loadHistory} className="text-[11px] font-black text-teal-700 hover:underline flex items-center gap-1"><span className="material-symbols-outlined text-[15px]">refresh</span>Refresh</button>
+              <h3 className="font-heading font-black text-base text-slate-900 flex items-center gap-2"><span className="material-symbols-outlined text-teal-700">history</span> Analysed documents <span className="text-sm font-bold text-slate-400">({history.length})</span></h3>
+              <button onClick={loadHistory} className="text-xs font-bold text-teal-700 hover:underline flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">refresh</span>Refresh</button>
             </div>
             {histErr && <ErrorBox message={histErr} onRetry={loadHistory} />}
             {histLoading && <Spinner label="Loading history…" />}
-            {!histLoading && history.length === 0 && <p className="text-xs font-semibold text-slate-500 py-3 text-center">No document analysed yet. Try a sample above or add your own report.</p>}
-            <div className="space-y-2">
+            {!histLoading && history.length === 0 && <p className="text-sm font-medium text-slate-500 py-4 text-center">No document analysed yet. Try a sample or add your own report.</p>}
+            <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
               {history.map((d) => {
                 const src = SOURCE_LABEL[d.source] || SOURCE_LABEL.text;
                 const active = result?._id === d._id;

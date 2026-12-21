@@ -349,7 +349,7 @@ export default function FindCare() {
 
       {err && <ErrorBox message={err} />}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* List */}
         <section className="lg:col-span-5 order-2 lg:order-1">
           <div className="space-y-3 lg:max-h-[640px] lg:overflow-y-auto lg:pr-1">

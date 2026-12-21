@@ -89,47 +89,65 @@ export default function ClaimCheck() {
         </span>
       }
     >
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <section className="xl:col-span-5 space-y-4">
-          <form onSubmit={submit} className="glass-card rounded-2xl p-5 space-y-3.5">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        <section className="xl:col-span-6 flex flex-col">
+          <form onSubmit={submit} className="glass-card rounded-2xl p-5 space-y-4 h-full flex flex-col">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 mb-2">Try a sample</p>
-              <div className="space-y-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Try a sample</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {SAMPLES.map((s) => (
-                  <button key={s.id} type="button" onClick={() => pickSample(s)} className="w-full text-left px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-300 transition-all flex items-center gap-2.5">
-                    <span className="material-symbols-outlined text-teal-700 text-[20px]">{s.icon}</span>
-                    <div>
-                      <p className="text-xs font-black text-slate-900 leading-snug">{s.label}</p>
-                      <p className="text-[10px] font-semibold text-slate-400 truncate max-w-[260px]">{s.text.slice(0, 60)}…</p>
+                  <button key={s.id} type="button" onClick={() => pickSample(s)} className="text-left p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-300 transition-all flex items-start gap-2">
+                    <span className="material-symbols-outlined text-teal-700 text-[19px] shrink-0 mt-0.5">{s.icon}</span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-900 leading-snug">{s.label}</p>
                     </div>
                   </button>
                 ))}
               </div>
             </div>
-            <div>
-              <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Paste claim / message / bill text</label>
-              <textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. a WhatsApp message, clinic advertisement, medical advice, or hospital bill text…" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 resize-y" />
-              <div className="flex justify-between mt-1 text-[10px] font-semibold text-slate-400"><span>{text.trim().length} characters</span>{text && <button type="button" onClick={() => { setText(''); setResult(null); setErr(''); }} className="font-black text-slate-500 hover:text-rose-600">Clear</button>}</div>
+            <div className="flex-1 flex flex-col">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Paste claim / message / bill text</label>
+              <textarea rows={7} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. a WhatsApp message, clinic advertisement, medical advice, or hospital bill text…" className="w-full flex-1 min-h-[160px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 resize-y" />
+              <div className="flex justify-between mt-1.5 text-xs font-semibold text-slate-400"><span>{text.trim().length} characters</span>{text && <button type="button" onClick={() => { setText(''); setResult(null); setErr(''); }} className="font-bold text-slate-500 hover:text-rose-600">Clear</button>}</div>
             </div>
             {err && <ErrorBox message={err} />}
-            <button type="submit" disabled={busy} className="w-full h-12 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 text-white text-sm font-black flex items-center justify-center gap-2 disabled:opacity-60 hover:shadow-md transition-all">
+            <button type="submit" disabled={busy} className="w-full h-11 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60 hover:shadow-md transition-all">
               {busy ? <span className="material-symbols-outlined text-[20px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[20px]">fact_check</span>}
               {busy ? 'Checking reliability…' : 'Check reliability'}
             </button>
-            <p className="text-[10px] font-semibold text-slate-400 text-center leading-relaxed">Checked with AI plus red-flag rules. This is not legal or medical verification.</p>
+            <p className="text-xs font-medium text-slate-400 text-center leading-relaxed">Checked with AI plus red-flag rules. This is not legal or medical verification.</p>
           </form>
         </section>
 
-        <section className="xl:col-span-7" ref={resultRef}>
-          {busy && <div className="glass-card rounded-2xl p-8"><Spinner label="Scanning for red flags…" /></div>}
+        <section className="xl:col-span-6 flex flex-col" ref={resultRef}>
+          {busy && <div className="glass-card rounded-2xl p-8 h-full flex items-center justify-center"><Spinner label="Scanning for red flags…" /></div>}
 
           {!busy && !result && (
-            <div className="glass-card rounded-2xl p-8 text-center">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center"><span className="material-symbols-outlined text-rose-600 text-[30px]">gpp_maybe</span></div>
-              <h3 className="font-heading font-black text-lg text-slate-900 mt-3">Check before you trust any health information</h3>
-              <p className="text-xs text-slate-500 font-medium mt-1 max-w-lg mx-auto">SehatSaarthi catches these red flags: 100% cure / guaranteed cure, miracle or instant cure, today-only / advance payment pressure, unregistered practitioner, suspiciously low price, no bill / cash only, all-disease wonder drugs, and fear appeals.</p>
-              <div className="flex flex-wrap justify-center gap-1.5 mt-4">
-                {['Guaranteed cure', 'Miracle cure', 'Pressure tactic', 'Unregistered practitioner', 'Too-good price', 'No documentation', 'Wonder drug', 'Fear appeal'].map((t) => <span key={t} className="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[10.5px] font-bold text-slate-600">{t}</span>)}
+            <div className="glass-card rounded-2xl p-6 h-full flex flex-col justify-between">
+              <div className="text-center">
+                <div className="w-12 h-12 mx-auto rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center"><span className="material-symbols-outlined text-rose-600 text-[26px]">gpp_maybe</span></div>
+                <h3 className="font-heading font-black text-lg text-slate-900 mt-3">Check before you trust any health information</h3>
+                <p className="text-sm text-slate-600 font-medium mt-1.5 max-w-lg mx-auto">SehatSaarthi scans claims, clinic ads, and bills for common medical fraud &amp; misinformation patterns.</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-5">
+                {[
+                  { t: '100% / Guaranteed cure', d: 'Claims promising guaranteed recovery' },
+                  { t: 'Miracle / instant cure', d: 'Unverified overnight healing claims' },
+                  { t: 'Pressure tactics', d: 'Today-only offers or advance cash push' },
+                  { t: 'Unregistered practitioner', d: 'Missing MCI/NMC or hospital registration' },
+                  { t: 'Suspiciously low price', d: 'Bait pricing far below realistic cost' },
+                  { t: 'No bill / cash only', d: 'Refusal to issue itemised GST/hospital bills' },
+                  { t: 'All-disease wonder drug', d: 'Single pill/tonic curing unrelated diseases' },
+                  { t: 'Fear appeals', d: 'Panic-inducing urgency to force payment' },
+                ].map((f) => (
+                  <div key={f.t} className="rounded-xl bg-white border border-slate-200/80 p-3 flex items-start gap-2.5">
+                    <span className="material-symbols-outlined text-rose-600 text-[18px] shrink-0 mt-0.5">flag</span>
+                    <div>
+                      <p className="text-xs font-bold text-slate-900">{f.t}</p>
+                      <p className="text-xs font-medium text-slate-500 mt-0.5">{f.d}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}

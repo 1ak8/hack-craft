@@ -5,14 +5,14 @@ import { useAuth } from '../../context/AuthContext';
 import { getPlans, getProfile, getMyBookings, inr, fmtDate, daysFromNow } from '../../services/navigator';
 
 const MODULES = [
-  { to: '/patient/assistant', icon: 'smart_toy', title: 'AI Health Assistant', desc: 'Symptoms → right specialist, urgency & next steps. Hindi / English.', tint: 'from-teal-600 to-emerald-500' },
-  { to: '/patient/estimator', icon: 'calculate', title: 'Cost Estimator', desc: 'Itemised treatment cost range with confidence & data sources.', tint: 'from-sky-600 to-cyan-500' },
-  { to: '/patient/find-care', icon: 'local_hospital', title: 'Find Care', desc: 'Map-based hospital & doctor discovery with smart filters.', tint: 'from-indigo-600 to-blue-500' },
-  { to: '/patient/compare', icon: 'compare_arrows', title: 'Compare Hospitals', desc: 'Side-by-side costs, ranking & reasons for the recommendation.', tint: 'from-violet-600 to-fuchsia-500' },
-  { to: '/patient/plans', icon: 'event_note', title: 'My Healthcare Plans', desc: 'Budget, expenses, reminders & AI care journey planner.', tint: 'from-amber-500 to-orange-500' },
-  { to: '/patient/reports', icon: 'lab_profile', title: 'Report Analyzer', desc: 'Upload a photo or paste report text — get a simple summary and questions for your doctor.', tint: 'from-emerald-600 to-teal-500' },
-  { to: '/patient/claim-check', icon: 'fact_check', title: 'Claim / Bill Check', desc: 'Detect misleading health claims, ads & suspicious bills.', tint: 'from-rose-600 to-pink-500' },
-  { to: '/patient/emergency', icon: 'emergency', title: 'Emergency Care', desc: 'Nearest 24×7 emergency hospitals, one-tap call & directions.', tint: 'from-red-600 to-rose-500' },
+  { to: '/patient/assistant', icon: 'smart_toy', title: 'AI Health Assistant', desc: 'Symptoms → right specialist, urgency & next steps. Hindi / English.', badge: 'AI Triage', border: 'border-teal-300 hover:border-teal-500', iconBg: 'bg-teal-50 text-teal-700', pill: 'bg-teal-50 text-teal-700 border-teal-200', dot: 'bg-teal-600' },
+  { to: '/patient/estimator', icon: 'calculate', title: 'Cost Estimator', desc: 'Itemised treatment cost range with confidence & data sources.', badge: 'Itemised', border: 'border-sky-300 hover:border-sky-500', iconBg: 'bg-sky-50 text-sky-700', pill: 'bg-sky-50 text-sky-700 border-sky-200', dot: 'bg-sky-600' },
+  { to: '/patient/find-care', icon: 'local_hospital', title: 'Find Care', desc: 'Map-based hospital & doctor discovery with smart filters.', badge: 'Map Search', border: 'border-indigo-300 hover:border-indigo-500', iconBg: 'bg-indigo-50 text-indigo-700', pill: 'bg-indigo-50 text-indigo-700 border-indigo-200', dot: 'bg-indigo-600' },
+  { to: '/patient/compare', icon: 'compare_arrows', title: 'Compare Hospitals', desc: 'Side-by-side costs, ranking & reasons for the recommendation.', badge: 'Side-by-side', border: 'border-violet-300 hover:border-violet-500', iconBg: 'bg-violet-50 text-violet-700', pill: 'bg-violet-50 text-violet-700 border-violet-200', dot: 'bg-violet-600' },
+  { to: '/patient/plans', icon: 'event_note', title: 'My Healthcare Plans', desc: 'Budget, expenses, reminders & AI care journey planner.', badge: 'Budget & AI', border: 'border-amber-300 hover:border-amber-500', iconBg: 'bg-amber-50 text-amber-700', pill: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-600' },
+  { to: '/patient/reports', icon: 'lab_profile', title: 'Report Analyzer', desc: 'Upload a photo or paste report text — get a simple summary and questions for your doctor.', badge: 'OCR Summary', border: 'border-emerald-300 hover:border-emerald-500', iconBg: 'bg-emerald-50 text-emerald-700', pill: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-600' },
+  { to: '/patient/claim-check', icon: 'fact_check', title: 'Claim / Bill Check', desc: 'Detect misleading health claims, ads & suspicious bills.', badge: 'Bill Audit', border: 'border-rose-300 hover:border-rose-500', iconBg: 'bg-rose-50 text-rose-700', pill: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-600' },
+  { to: '/patient/emergency', icon: 'emergency', title: 'Emergency Care', desc: 'Nearest 24×7 emergency hospitals, one-tap call & directions.', badge: '24×7 Live', border: 'border-red-300 hover:border-red-500', iconBg: 'bg-red-50 text-red-700', pill: 'bg-red-50 text-red-700 border-red-200', dot: 'bg-red-600' },
 ];
 
 export default function Home() {
@@ -50,75 +50,92 @@ export default function Home() {
   return (
     <PageShell>
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-800 via-teal-700 to-emerald-600 text-white p-6 sm:p-8 shadow-glass">
-        <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-white/10 blur-2xl" />
-        <div className="absolute right-24 bottom-0 w-40 h-40 rounded-full bg-emerald-300/20 blur-xl" />
-        <div className="relative flex flex-col lg:flex-row lg:items-center gap-6">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-50 via-teal-50/50 to-emerald-50/40 border border-slate-200/90 text-slate-900 p-4 sm:p-5 shadow-sm">
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex-1">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest bg-white/15 border border-white/20 px-2.5 py-1 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" /> Smart Healthcare Navigator
+            <span className="inline-flex items-center gap-2 text-xs font-bold bg-white border border-slate-200 text-teal-800 px-2.5 py-0.5 rounded-full shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Smart Healthcare Navigator
             </span>
-            <h1 className="font-heading font-black text-2xl sm:text-4xl mt-3 leading-tight">
-              Hello, {user?.name?.split(' ')[0] || 'there'} 👋
+            <h1 className="font-heading font-black text-2xl sm:text-3xl mt-2 leading-tight text-slate-900">
+              Hello, <span className="text-teal-700">{user?.name?.split(' ')[0] || 'Patient'}</span> 👋
             </h1>
-            <p className="text-teal-50/90 text-sm sm:text-base font-medium mt-2 max-w-2xl">
+            <p className="text-slate-600 text-xs sm:text-sm font-medium mt-1 max-w-2xl leading-relaxed">
               Find the right hospital, understand treatment costs upfront, and track your treatment plan against your budget — all in one place.
             </p>
-            <div className="flex flex-wrap gap-2 mt-5">
-              <Link to="/patient/assistant" className="px-4 py-2.5 rounded-xl bg-white text-teal-800 text-xs font-black flex items-center gap-1.5 hover:bg-teal-50 transition-all shadow-sm">
-                <span className="material-symbols-outlined text-[18px]">smart_toy</span> Ask AI Assistant
-              </Link>
-              <Link to="/patient/estimator" className="px-4 py-2.5 rounded-xl bg-teal-900/40 border border-white/25 text-white text-xs font-black flex items-center gap-1.5 hover:bg-teal-900/60 transition-all">
-                <span className="material-symbols-outlined text-[18px]">calculate</span> Estimate Treatment Cost
-              </Link>
-              <Link to="/patient/find-care" className="px-4 py-2.5 rounded-xl bg-teal-900/40 border border-white/25 text-white text-xs font-black flex items-center gap-1.5 hover:bg-teal-900/60 transition-all">
-                <span className="material-symbols-outlined text-[18px]">local_hospital</span> Find Care Near Me
-              </Link>
+            <div className="flex flex-wrap gap-2 mt-3">
+              {stats.map((st) => (
+                <div key={st.label} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-xs">
+                  <span className={`material-symbols-outlined text-[16px] ${st.cls.split(' ')[0]}`}>{st.icon}</span>
+                  <span className="text-slate-500 font-semibold">{st.label}:</span>
+                  <span className="font-black text-slate-900">{st.value}</span>
+                </div>
+              ))}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3 lg:w-[380px]">
-            {stats.map((st) => (
-              <div key={st.label} className="rounded-2xl bg-white/12 border border-white/20 backdrop-blur p-3.5">
-                <div className="flex items-center gap-2 text-teal-50/80 text-[10px] font-black uppercase tracking-wider">
-                  <span className="material-symbols-outlined text-[16px]">{st.icon}</span>{st.label}
-                </div>
-                <div className="font-heading font-black text-xl mt-1 truncate">{st.value}</div>
-              </div>
-            ))}
+          <div className="flex flex-wrap lg:flex-col gap-2 shrink-0">
+            <Link to="/patient/assistant" className="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 hover:bg-teal-800 transition-all shadow-sm">
+              <span className="material-symbols-outlined text-[17px]">smart_toy</span> Ask AI Assistant
+              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </Link>
+            <div className="flex gap-2">
+              <Link to="/patient/estimator" className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-slate-50 transition-all">
+                <span className="material-symbols-outlined text-[16px] text-teal-700">calculate</span> Estimate
+              </Link>
+              <Link to="/patient/find-care" className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-slate-50 transition-all">
+                <span className="material-symbols-outlined text-[16px] text-teal-700">local_hospital</span> Find Care
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Emergency strip */}
-      <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50/70 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
-        <div className="flex items-center gap-2.5 text-rose-800 text-sm font-bold">
-          <span className="material-symbols-outlined text-rose-600">emergency</span>
+      <div className="mt-3 rounded-2xl border border-rose-200 bg-rose-50/70 px-4 py-2 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+        <div className="flex items-center gap-2 text-rose-800 text-xs sm:text-sm font-bold">
+          <span className="material-symbols-outlined text-rose-600 text-[18px]">emergency</span>
           Medical emergency? Call 108 / 112 immediately or find the nearest 24×7 emergency hospital.
         </div>
-        <Link to="/patient/emergency" className="shrink-0 px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-black hover:bg-rose-700 flex items-center gap-1.5 self-start sm:self-auto">
-          <span className="material-symbols-outlined text-[16px]">near_me</span> Emergency Finder
+        <Link to="/patient/emergency" className="shrink-0 px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-black hover:bg-rose-700 flex items-center gap-1.5 self-start sm:self-auto">
+          <span className="material-symbols-outlined text-[15px]">near_me</span> Emergency Finder
         </Link>
       </div>
 
       {/* Modules */}
-      <section className="mt-8">
-        <div className="flex items-end justify-between mb-4">
+      <section className="mt-5">
+        <div className="flex items-center gap-2.5 mb-3">
+          <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[20px]">apps</span>
+          </div>
           <div>
-            <h2 className="font-heading font-black text-xl text-slate-900">What would you like to do?</h2>
-            <p className="text-xs text-slate-500 font-semibold mt-0.5">Eight tools to navigate care and costs with confidence.</p>
+            <div className="flex items-center gap-2">
+              <h2 className="font-heading font-black text-lg text-slate-900">What would you like to do?</h2>
+              <span className="px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-[11px] font-bold">Fast Access</span>
+            </div>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {MODULES.map((m) => (
-            <Link key={m.to} to={m.to} className="group glass-card rounded-2xl p-5 card-lift hover:border-teal-300 flex flex-col">
-              <div className={`w-11 h-11 rounded-2xl bg-gradient-to-tr ${m.tint} text-white flex items-center justify-center shadow-md`}>
-                <span className="material-symbols-outlined text-[23px]">{m.icon}</span>
+            <Link key={m.to} to={m.to} className={`group bg-white rounded-2xl p-4 border-2 ${m.border} transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between`}>
+              <div>
+                <div className="flex items-center justify-between">
+                  <div className={`w-10 h-10 rounded-xl ${m.iconBg} flex items-center justify-center`}>
+                    <span className="material-symbols-outlined text-[21px]">{m.icon}</span>
+                  </div>
+                  <div className={`w-8 h-8 rounded-full ${m.iconBg} flex items-center justify-center transition-transform group-hover:translate-x-0.5`}>
+                    <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  </div>
+                </div>
+                <h3 className="font-heading font-black text-sm sm:text-base text-slate-900 mt-3">
+                  {m.title}
+                </h3>
+                <p className="text-xs text-slate-500 font-medium leading-relaxed mt-1">{m.desc}</p>
               </div>
-              <h3 className="font-heading font-black text-[15px] text-slate-900 mt-3.5 flex items-center gap-1.5">
-                {m.title}
-                <span className="material-symbols-outlined text-[16px] text-teal-600 opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-0.5">arrow_forward</span>
-              </h3>
-              <p className="text-xs text-slate-500 font-medium leading-relaxed mt-1.5">{m.desc}</p>
+              <div className="mt-3 pt-0.5">
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${m.pill}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${m.dot}`} />
+                  {m.badge}
+                </span>
+              </div>
             </Link>
           ))}
         </div>

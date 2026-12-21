@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Spinner, ErrorBox } from '../../components/navigator/PageShell';
+import LanguageSelector from '../../components/LanguageSelector';
 import {
   adminOverview, adminHospitals, adminUpdateHospital, adminResetHospital,
   adminClaims, adminAudit, adminEstimates, inr, inrShort, fmtDateTime, fmtDate,
@@ -22,28 +23,74 @@ const SEV_CLS = {
   '': 'bg-slate-100 text-slate-500 border-slate-200',
 };
 
-function AdminTopBar({ user, onLogout }) {
+function AdminTopBar({ user, tab, setTab, onLogout }) {
+  const [open, setOpen] = useState(false);
+
+  const navCls = (active) => `px-3 py-2 font-bold text-sm rounded-xl transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+    active
+      ? 'bg-gradient-to-r from-teal-700 to-teal-600 text-white shadow-sm shadow-teal-700/25'
+      : 'text-slate-700 hover:text-teal-950 hover:bg-teal-50/80'
+  }`;
+
   return (
-    <header className="fixed top-0 inset-x-0 z-40 h-[60px] bg-white/85 backdrop-blur-xl border-b border-slate-200/80">
-      <div className="w-full h-full px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-slate-900 to-teal-700 text-white flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[21px]">monitoring</span>
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 w-full">
+      <div className="w-full px-3 sm:px-4 lg:px-6 xl:px-8 flex items-center gap-2 h-[68px]">
+        {/* Brand — exact match to PatientNavbar & Auth */}
+        <button type="button" onClick={() => { setTab('overview'); setOpen(false); }} className="flex items-center gap-2.5 shrink-0 group text-left cursor-pointer">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-700 via-teal-600 to-emerald-500 p-0.5 shadow-md shadow-teal-700/20 flex items-center justify-center shrink-0">
+            <img src="/images/logo-transparent.png" alt="SehatSaarthi" className="w-full h-full rounded-[10px] object-cover notranslate bg-white" translate="no" />
           </div>
-          <div className="min-w-0">
-            <p className="font-heading font-black text-[15px] text-slate-900 leading-none">SehatSaarthi <span className="text-teal-700">Cost Intelligence</span></p>
-            <p className="text-[10px] font-bold text-slate-400 truncate">Admin console · pricing governance &amp; audit</p>
+          <div className="flex flex-col">
+            <span className="font-brand font-black text-slate-900 tracking-tight text-[20px] leading-none group-hover:text-teal-700 transition-colors notranslate" translate="no">SehatSaarthi</span>
+            <span className="text-[8.5px] uppercase font-black tracking-wider text-teal-800 mt-0.5 hidden sm:block">Admin · Cost Intelligence</span>
           </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-black text-slate-700">
-            <span className="material-symbols-outlined text-[15px]">admin_panel_settings</span>{user?.name || 'Admin'}
-          </span>
-          <button onClick={onLogout} className="h-9 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-black hover:bg-slate-50 flex items-center gap-1">
-            <span className="material-symbols-outlined text-[17px]">logout</span>Logout
+        </button>
+
+        {/* Center Navigation Pills */}
+        <nav className="hidden lg:flex items-center justify-center gap-1 xl:gap-1.5 flex-1 min-w-0 overflow-x-auto scrollbar-hide px-2">
+          {TABS.map((t) => (
+            <button key={t.id} onClick={() => setTab(t.id)} className={navCls(tab === t.id)}>
+              <span className="material-symbols-outlined text-[18px]">{t.icon}</span>
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Right Controls — matching PatientNavbar */}
+        <div className="flex items-center gap-2 shrink-0 ml-auto">
+          <div className="hidden sm:block"><LanguageSelector /></div>
+          <a className="h-9 px-2.5 flex items-center gap-1.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-black rounded-xl hover:bg-rose-100 transition-all" href="tel:108" title="Emergency Ambulance">
+            <span className="material-symbols-outlined text-rose-600 text-[17px] animate-pulse">call</span>
+            <span className="font-mono">108</span>
+          </a>
+          <button onClick={() => { if (window.confirm('Sign out of SehatSaarthi?')) onLogout(); }} className="hidden sm:flex w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 border border-slate-200 items-center justify-center transition-all" title="Sign Out">
+            <span className="material-symbols-outlined text-[18px]">logout</span>
+          </button>
+          <button onClick={() => setOpen((v) => !v)} className="lg:hidden w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center" aria-label="Menu">
+            <span className="material-symbols-outlined text-[20px]">{open ? 'close' : 'menu'}</span>
           </button>
         </div>
       </div>
+
+      {/* Mobile Drawer */}
+      {open && (
+        <div className="lg:hidden bg-white border-t border-slate-100 shadow-glass max-h-[calc(100vh-68px)] overflow-y-auto animate-fadeIn">
+          <div className="p-4 grid grid-cols-2 gap-2">
+            {TABS.map((t) => (
+              <button key={t.id} onClick={() => { setTab(t.id); setOpen(false); }} className={`flex items-center gap-2 px-3 py-3 rounded-xl text-sm font-bold text-left border ${tab === t.id ? 'bg-teal-700 text-white border-teal-700' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>
+                <span className="material-symbols-outlined text-[18px]">{t.icon}</span>
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <div className="px-4 pb-4 flex items-center justify-between gap-3">
+            <div className="text-xs font-bold text-slate-500 truncate">{user?.name || 'Admin'}</div>
+            <button onClick={() => { if (window.confirm('Sign out?')) onLogout(); }} className="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-black flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px]">logout</span> Sign out
+            </button>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
@@ -67,32 +114,28 @@ export default function CostIntelligence() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <AdminTopBar user={user} onLogout={logout} />
-      <main className="pt-[60px]">
-        <div className="w-full px-3 sm:px-5 lg:px-6 py-5 sm:py-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
-            <div className="flex items-start gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-slate-900 to-teal-700 text-white flex items-center justify-center shadow-md shrink-0">
-                <span className="material-symbols-outlined text-[24px]">monitoring</span>
+      <AdminTopBar user={user} tab={tab} setTab={setTab} onLogout={logout} />
+      <main className="pt-[68px]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-5 sm:py-6">
+          {/* Light Hero Banner matching Patient Home */}
+          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-50 via-teal-50/50 to-emerald-50/40 border border-slate-200/90 text-slate-900 p-5 sm:p-6 shadow-sm mb-6">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="flex-1">
+                <span className="inline-flex items-center gap-2 text-xs font-bold bg-white border border-slate-200 text-teal-800 px-3 py-1 rounded-full shadow-2xs">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Cost Intelligence Governance
+                </span>
+                <h1 className="font-heading font-black text-2xl sm:text-3xl mt-3 leading-tight text-slate-900">
+                  Cost Intelligence <span className="text-teal-700">Console</span>
+                </h1>
+                <p className="text-slate-600 text-sm font-medium mt-1.5 max-w-3xl leading-relaxed">
+                  Pricing governance, hospital verification, ML model health, fraud-check logs and privacy audit trail — all in one place.
+                </p>
               </div>
-              <div>
-                <h1 className="font-heading font-black text-2xl sm:text-3xl text-slate-900 leading-tight">Cost Intelligence Console</h1>
-                <p className="text-sm text-slate-500 font-medium mt-1 max-w-3xl">Pricing governance, hospital verification, ML model health, fraud-check logs and a privacy audit trail — all in one place.</p>
-              </div>
-            </div>
-            <button onClick={loadOverview} disabled={ovLoading} className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-black hover:bg-slate-50 flex items-center gap-1.5 self-start md:self-auto">
-              <span className="material-symbols-outlined text-[17px]">{ovLoading ? 'progress_activity' : 'refresh'}</span>Refresh
-            </button>
-          </div>
-
-          {/* Tabs */}
-          <div className="flex gap-1.5 overflow-x-auto scrollbar-hide mb-6 pb-1">
-            {TABS.map((t) => (
-              <button key={t.id} onClick={() => setTab(t.id)} className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-1.5 border transition-all ${tab === t.id ? 'bg-teal-700 border-teal-700 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-teal-300'}`}>
-                <span className="material-symbols-outlined text-[17px]">{t.icon}</span>{t.label}
+              <button onClick={loadOverview} disabled={ovLoading} className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold hover:bg-slate-50 flex items-center gap-1.5 self-start lg:self-auto shadow-2xs">
+                <span className="material-symbols-outlined text-[18px] text-teal-700">{ovLoading ? 'progress_activity' : 'refresh'}</span>Refresh data
               </button>
-            ))}
-          </div>
+            </div>
+          </section>
 
           {tab === 'overview' && <OverviewTab data={overview} loading={ovLoading} err={ovErr} onRetry={loadOverview} onJump={setTab} />}
           {tab === 'hospitals' && <HospitalsTab onChanged={loadOverview} />}
@@ -123,7 +166,7 @@ function OverviewTab({ data, loading, err, onRetry, onJump }) {
     <div className="space-y-5 animate-fadeIn">
       {err && <ErrorBox message={err} onRetry={onRetry} />}
       {/* KPI cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
         {[
           { l: 'Patients', v: c.patients, i: 'group', c: 'text-slate-900' },
           { l: 'Hospitals tracked', v: c.hospitals, i: 'local_hospital', c: 'text-teal-800' },
@@ -139,20 +182,22 @@ function OverviewTab({ data, loading, err, onRetry, onJump }) {
           { l: 'Audit events', v: c.audits, i: 'receipt_long', c: 'text-slate-900' },
         ].map((s) => (
           <div key={s.l} className="glass-card rounded-2xl p-4">
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1"><span className="material-symbols-outlined text-[15px] text-teal-700">{s.i}</span>{s.l}</p>
-            <p className={`font-heading font-black text-2xl mt-1 ${s.c}`}>{s.v ?? 0}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5"><span className="material-symbols-outlined text-[16px] text-teal-700">{s.i}</span>{s.l}</p>
+            <p className={`font-heading font-black text-2xl sm:text-3xl mt-1.5 ${s.c}`}>{s.v ?? 0}</p>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* ML model card */}
-        <section className="lg:col-span-5 space-y-5">
-          <div className="glass-card rounded-2xl overflow-hidden">
-            <div className="bg-gradient-to-br from-violet-800 to-violet-600 text-white p-5">
-              <p className="text-[10px] font-black uppercase tracking-widest text-violet-200 flex items-center gap-1"><span className="material-symbols-outlined text-[15px]">memory</span> ML cost prediction model</p>
-              <h2 className="font-heading font-black text-xl mt-1">{ml?.algorithm || 'Gradient Boosting Regressor'}</h2>
-              <p className="text-[11px] font-bold text-violet-100/90 mt-1">{ml ? `Trained ${fmtDate(ml.trainedAt)} · served from exported JSON trees in Node.js` : 'Model not loaded'}</p>
+        <section className="lg:col-span-5 flex flex-col gap-5">
+          <div className="bg-white rounded-3xl border-2 border-violet-200 overflow-hidden">
+            <div className="bg-gradient-to-br from-slate-50 via-violet-50/50 to-indigo-50/30 border-b border-violet-100 p-5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-violet-200 text-xs font-bold text-violet-800">
+                <span className="material-symbols-outlined text-[15px]">memory</span> ML cost prediction model
+              </span>
+              <h2 className="font-heading font-black text-xl text-slate-900 mt-2">{ml?.algorithm || 'Gradient Boosting Regressor'}</h2>
+              <p className="text-xs font-semibold text-slate-500 mt-1">{ml ? `Trained ${fmtDate(ml.trainedAt)} · served from exported JSON trees in Node.js` : 'Model not loaded'}</p>
             </div>
             {ml ? (
               <div className="p-5">
@@ -163,41 +208,43 @@ function OverviewTab({ data, loading, err, onRetry, onJump }) {
                     { l: 'MAPE', v: `${Number(ml.mape ?? 0).toFixed(2)}%`, i: 'percent' },
                   ].map((x) => (
                     <div key={x.l} className="rounded-xl bg-violet-50 border border-violet-200 p-3">
-                      <p className="text-[9.5px] font-black uppercase tracking-wider text-violet-700 flex items-center gap-1"><span className="material-symbols-outlined text-[13px]">{x.i}</span>{x.l}</p>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-violet-700 flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">{x.i}</span>{x.l}</p>
                       <p className="font-heading font-black text-lg text-violet-950 mt-0.5">{x.v}</p>
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 text-[11px] font-semibold text-slate-500 leading-relaxed">6,000 synthetic samples were generated by the pricing engine (with noise), trained in Python scikit-learn, and the model's decision trees are exported to JSON for inference in the Node backend — no Python runtime is needed in production.</p>
-                {ml.samples && <p className="mt-1.5 text-[10.5px] font-bold text-slate-400">Training samples: {ml.samples}{ml.trees ? ` · Trees: ${ml.trees} · Max depth: ${ml.maxDepth ?? '—'}` : ''}</p>}
+                <p className="mt-3 text-xs font-medium text-slate-600 leading-relaxed">6,000 synthetic samples were generated by the pricing engine, trained in Python scikit-learn, and the decision trees are exported to JSON for inference in Node.</p>
+                {ml.samples && <p className="mt-1.5 text-xs font-semibold text-slate-400">Training samples: {ml.samples}{ml.trees ? ` · Trees: ${ml.trees} · Max depth: ${ml.maxDepth ?? '—'}` : ''}</p>}
               </div>
-            ) : <div className="p-5 text-xs font-semibold text-slate-500">The ML model file did not load — the rule-based pricing engine is being used.</div>}
+            ) : <div className="p-5 text-sm font-medium text-slate-500">The ML model file did not load — the rule-based pricing engine is being used.</div>}
           </div>
 
           {/* Dataset */}
-          <div className="glass-card rounded-2xl p-5">
-            <h3 className="font-heading font-black text-base text-slate-900 flex items-center gap-2 mb-3"><span className="material-symbols-outlined text-teal-700">database</span> Reference dataset</h3>
-            <div className="grid grid-cols-3 gap-2.5">
-              {[
-                { l: 'Hospitals', v: data.dataset?.hospitals },
-                { l: 'Doctors', v: data.dataset?.doctors },
-                { l: 'Treatments', v: data.dataset?.treatments },
-                { l: 'Tests', v: data.dataset?.tests },
-                { l: 'Cities', v: data.dataset?.cities },
-                { l: 'Room types', v: data.dataset?.roomCategories },
-              ].map((x) => (
-                <div key={x.l} className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
-                  <p className="font-heading font-black text-xl text-teal-800">{x.v ?? '—'}</p>
-                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-500">{x.l}</p>
-                </div>
-              ))}
+          <div className="glass-card rounded-2xl p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 className="font-heading font-black text-base text-slate-900 flex items-center gap-2 mb-3"><span className="material-symbols-outlined text-teal-700">database</span> Reference dataset</h3>
+              <div className="grid grid-cols-3 gap-2.5">
+                {[
+                  { l: 'Hospitals', v: data.dataset?.hospitals },
+                  { l: 'Doctors', v: data.dataset?.doctors },
+                  { l: 'Treatments', v: data.dataset?.treatments },
+                  { l: 'Tests', v: data.dataset?.tests },
+                  { l: 'Cities', v: data.dataset?.cities },
+                  { l: 'Room types', v: data.dataset?.roomCategories },
+                ].map((x) => (
+                  <div key={x.l} className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
+                    <p className="font-heading font-black text-xl text-teal-800">{x.v ?? '—'}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{x.l}</p>
+                  </div>
+                ))}
+              </div>
             </div>
-            <p className="mt-3 text-[10.5px] font-semibold text-slate-400 leading-relaxed">Synthetic, anonymised reference dataset inspired by public cost benchmarks (CGHS / PM-JAY rate patterns). No real patient data. All estimates are indicative.</p>
+            <p className="mt-3 text-xs font-medium text-slate-400 leading-relaxed">Synthetic, anonymised reference dataset inspired by public cost benchmarks (CGHS / PM-JAY rate patterns). All estimates are indicative.</p>
           </div>
         </section>
 
         {/* Top treatments / cities */}
-        <section className="lg:col-span-7 space-y-5">
+        <section className="lg:col-span-7 flex flex-col gap-5">
           <div className="glass-card rounded-2xl p-5">
             <h3 className="font-heading font-black text-base text-slate-900 flex items-center gap-2 mb-3"><span className="material-symbols-outlined text-teal-700">leaderboard</span> Most estimated treatments</h3>
             {(!data.topTreatments || data.topTreatments.length === 0) ? <p className="text-xs font-semibold text-slate-500 py-3">No estimates have been logged yet.</p> : (

@@ -182,13 +182,13 @@ export default function Compare() {
       {hospErr && <ErrorBox message={hospErr} />}
       {!meta && !hospErr ? <Spinner label="Loading…" /> : meta && (
         <>
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-            {/* Left: setup */}
-            <section className="xl:col-span-5 space-y-5">
-              {/* Treatment */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+            {/* Left: Treatment + Priorities + Location */}
+            <section className="xl:col-span-6 flex flex-col gap-5">
+              {/* Treatment & Location */}
               <div className="glass-card rounded-2xl p-5">
                 <h2 className="font-heading font-black text-base text-slate-900 flex items-center gap-2 mb-3">
-                  <span className="material-symbols-outlined text-teal-700">healing</span> 1 · Treatment &amp; patient
+                  <span className="material-symbols-outlined text-teal-700">healing</span> 1 · Treatment, patient &amp; location
                 </h2>
                 <select value={form.treatmentId} onChange={(e) => { setForm((f) => ({ ...f, treatmentId: e.target.value })); setResult(null); }} className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
                   {Object.entries(grouped).map(([group, list]) => (
@@ -197,82 +197,79 @@ export default function Compare() {
                     </optgroup>
                   ))}
                 </select>
-                <div className="grid grid-cols-3 gap-2 mt-3">
+                <div className="grid grid-cols-3 gap-2.5 mt-3">
                   <div>
-                    <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Room</label>
-                    <select value={form.roomCategory} onChange={(e) => { setForm((f) => ({ ...f, roomCategory: e.target.value })); setResult(null); }} className="w-full h-10 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Room</label>
+                    <select value={form.roomCategory} onChange={(e) => { setForm((f) => ({ ...f, roomCategory: e.target.value })); setResult(null); }} className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
                       {meta.roomCategories.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Age</label>
-                    <input type="number" min={0} max={110} value={form.age} onChange={(e) => setForm((f) => ({ ...f, age: e.target.value }))} className="w-full h-10 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Age</label>
+                    <input type="number" min={0} max={110} value={form.age} onChange={(e) => setForm((f) => ({ ...f, age: e.target.value }))} className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Co-morbid.</label>
-                    <select value={form.comorbidities} onChange={(e) => setForm((f) => ({ ...f, comorbidities: Number(e.target.value) }))} className="w-full h-10 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Co-morbid.</label>
+                    <select value={form.comorbidities} onChange={(e) => setForm((f) => ({ ...f, comorbidities: Number(e.target.value) }))} className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
                       {[0, 1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
                     </select>
                   </div>
                 </div>
                 {treatment && (
-                  <p className="mt-2 text-[11px] font-semibold text-slate-500">
-                    {treatment.specialty} · {treatment.kind.replace('_', ' ')} · {treatment.stayDays > 0 ? `~${treatment.stayDays} day stay` : 'no admission stay'} · base {inr(treatment.baseCost)} (private Tier-2 reference)
+                  <p className="mt-2.5 text-xs font-semibold text-slate-600">
+                    {treatment.specialty} · {treatment.kind.replace('_', ' ')} · {treatment.stayDays > 0 ? `~${treatment.stayDays} day stay` : 'no admission stay'} · base {inr(treatment.baseCost)}
                   </p>
                 )}
+
+                <div className="mt-4 pt-4 border-t border-slate-200/70">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Your location <span className="normal-case font-semibold text-slate-400">(optional — for distance score)</span></label>
+                  <div className="flex flex-wrap gap-2">
+                    <select value={originCityId} onChange={(e) => applyOriginCity(e.target.value)} className="flex-1 min-w-[160px] h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                      <option value="">Select origin city…</option>
+                      {meta.cities.map((c) => <option key={c.id} value={c.id}>{c.name}, {c.state}</option>)}
+                    </select>
+                    <button onClick={useMyLocation} className="h-10 px-4 rounded-xl bg-white border border-teal-300 text-teal-800 text-xs font-bold hover:bg-teal-50 flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-[17px]">my_location</span> Use my location
+                    </button>
+                  </div>
+                  {origin && (
+                    <p className="mt-2 text-xs font-bold text-teal-800 flex items-center gap-1"><span className="material-symbols-outlined text-[15px]">check_circle</span>Origin: {origin.label} ({origin.lat.toFixed(2)}, {origin.lng.toFixed(2)})</p>
+                  )}
+                  {geoMsg && <p className="mt-1.5 text-xs font-bold text-sky-700">{geoMsg}</p>}
+                </div>
               </div>
 
-              {/* Weights */}
-              <div className="glass-card rounded-2xl p-5">
-                <h2 className="font-heading font-black text-base text-slate-900 flex items-center gap-2 mb-1">
-                  <span className="material-symbols-outlined text-teal-700">tune</span> 2 · What matters most to you?
-                </h2>
-                <p className="text-[11px] font-semibold text-slate-500 mb-3">Adjust the sliders — the ranking updates instantly to match your priorities.</p>
-                <div className="space-y-3.5">
+              {/* Weights in 2x2 grid */}
+              <div className="glass-card rounded-2xl p-5 flex-1">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <h2 className="font-heading font-black text-base text-slate-900 flex items-center gap-2">
+                    <span className="material-symbols-outlined text-teal-700">tune</span> 2 · Priority weights
+                  </h2>
+                  <button onClick={() => setWeights(DEFAULT_WEIGHTS)} className="text-xs font-bold text-teal-700 hover:underline flex items-center gap-1"><span className="material-symbols-outlined text-[15px]">restart_alt</span> Reset balanced</button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {WEIGHT_META.map((w) => (
-                    <div key={w.key}>
+                    <div key={w.key} className="rounded-xl bg-white/80 border border-slate-200/80 p-3">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-black text-slate-700 flex items-center gap-1.5"><span className="material-symbols-outlined text-[16px] text-teal-700">{w.icon}</span>{w.label}</span>
-                        <span className="text-[11px] font-black text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">{Math.round((weights[w.key] / totalW) * 100)}%</span>
+                        <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5"><span className="material-symbols-outlined text-[16px] text-teal-700">{w.icon}</span>{w.label}</span>
+                        <span className="text-xs font-black text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">{Math.round((weights[w.key] / totalW) * 100)}%</span>
                       </div>
                       <input type="range" min={0} max={100} step={5} value={weights[w.key]} onChange={(e) => { setWeights((x) => ({ ...x, [w.key]: Number(e.target.value) })); }} className="w-full accent-teal-700" />
-                      <p className="text-[10px] font-semibold text-slate-400">{w.hint}</p>
+                      <p className="text-xs font-medium text-slate-500 mt-0.5">{w.hint}</p>
                     </div>
                   ))}
                 </div>
-                <button onClick={() => setWeights(DEFAULT_WEIGHTS)} className="mt-2 text-[11px] font-black text-teal-700 hover:underline flex items-center gap-1"><span className="material-symbols-outlined text-[15px]">restart_alt</span> Reset to balanced</button>
-              </div>
-
-              {/* Origin */}
-              <div className="glass-card rounded-2xl p-5">
-                <h2 className="font-heading font-black text-base text-slate-900 flex items-center gap-2 mb-2">
-                  <span className="material-symbols-outlined text-teal-700">near_me</span> 3 · Your location <span className="text-[10px] font-black text-slate-400 uppercase">(optional)</span>
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  <select value={originCityId} onChange={(e) => applyOriginCity(e.target.value)} className="flex-1 min-w-[150px] h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
-                    <option value="">Select origin city…</option>
-                    {meta.cities.map((c) => <option key={c.id} value={c.id}>{c.name}, {c.state}</option>)}
-                  </select>
-                  <button onClick={useMyLocation} className="h-10 px-3.5 rounded-xl bg-white border border-teal-300 text-teal-800 text-xs font-black hover:bg-teal-50 flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[17px]">my_location</span> Use my location
-                  </button>
-                </div>
-                {origin && (
-                  <p className="mt-2 text-[11px] font-bold text-teal-800 flex items-center gap-1"><span className="material-symbols-outlined text-[15px]">check_circle</span>Origin set: {origin.label} ({origin.lat.toFixed(2)}, {origin.lng.toFixed(2)}) — distance will be scored.</p>
-                )}
-                {!origin && <p className="mt-2 text-[11px] font-semibold text-slate-500">No origin set, so the distance weight is ignored (every hospital gets a neutral score).</p>}
-                {geoMsg && <p className="mt-1.5 text-[11px] font-bold text-sky-700">{geoMsg}</p>}
               </div>
             </section>
 
             {/* Right: hospital picker */}
-            <section className="xl:col-span-7">
-              <div className="glass-card rounded-2xl p-5">
+            <section className="xl:col-span-6 flex flex-col">
+              <div className="glass-card rounded-2xl p-5 h-full flex flex-col">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <h2 className="font-heading font-black text-base text-slate-900 flex items-center gap-2">
-                    <span className="material-symbols-outlined text-teal-700">local_hospital</span> 4 · Select hospitals to compare
+                    <span className="material-symbols-outlined text-teal-700">local_hospital</span> 3 · Select hospitals to compare
                   </h2>
-                  <span className="px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-[11px] font-black text-teal-800">{selectedIds.length}/6 selected</span>
+                  <span className="px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-xs font-bold text-teal-800">{selectedIds.length}/6 selected</span>
                 </div>
 
                 {/* selected chips */}
@@ -281,7 +278,7 @@ export default function Compare() {
                     {selectedIds.map((id) => {
                       const h = allHospitals.find((x) => x.id === id);
                       return (
-                        <span key={id} className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-teal-700 text-white text-[11px] font-black">
+                        <span key={id} className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-teal-700 text-white text-xs font-bold">
                           {h?.name || id}
                           <button onClick={() => toggleHospital(id)} className="w-5 h-5 rounded-full hover:bg-white/20 flex items-center justify-center"><span className="material-symbols-outlined text-[14px]">close</span></button>
                         </span>
@@ -290,15 +287,15 @@ export default function Compare() {
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
-                  <input value={pickerQ} onChange={(e) => setPickerQ(e.target.value)} placeholder="Search hospital, city or specialty…" className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
-                  <select value={pickerCity} onChange={(e) => setPickerCity(e.target.value)} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                  <input value={pickerQ} onChange={(e) => setPickerQ(e.target.value)} placeholder="Search hospital, city or specialty…" className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+                  <select value={pickerCity} onChange={(e) => setPickerCity(e.target.value)} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
                     <option value="">All cities</option>
                     {meta.cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[360px] overflow-y-auto pr-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1 min-h-[280px] max-h-[380px] overflow-y-auto pr-1">
                   {pickerList.map((h) => {
                     const active = selectedIds.includes(h.id);
                     const cat = CATEGORY_STYLE[h.category] || CATEGORY_STYLE.private;
@@ -306,33 +303,33 @@ export default function Compare() {
                     return (
                       <button key={h.id} type="button" disabled={full} onClick={() => toggleHospital(h.id)} className={`text-left rounded-xl border p-3 transition-all disabled:opacity-40 ${active ? 'border-teal-500 bg-teal-50 ring-2 ring-teal-500/20' : 'border-slate-200 bg-white hover:border-teal-300'}`}>
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-xs font-black text-slate-900 leading-snug">{h.name}</p>
+                          <p className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">{h.name}</p>
                           <span className={`shrink-0 w-5 h-5 rounded-md border flex items-center justify-center ${active ? 'bg-teal-700 border-teal-700 text-white' : 'border-slate-300 bg-white text-transparent'}`}><span className="material-symbols-outlined text-[15px]">check</span></span>
                         </div>
-                        <p className="text-[10.5px] font-bold text-slate-500 mt-1 flex flex-wrap items-center gap-x-2">
-                          <span className={`px-1.5 py-0.5 rounded border text-[9.5px] font-black ${cat.cls}`}>{cat.label}</span>
+                        <p className="text-xs font-semibold text-slate-500 mt-1 flex flex-wrap items-center gap-x-2">
+                          <span className={`px-2 py-0.5 rounded border text-[11px] font-bold ${cat.cls}`}>{cat.label}</span>
                           {h.city} · ★ {h.rating} · ~{h.waitMinutes}m wait
                         </p>
-                        {h.flagged && <p className="text-[10px] font-black text-rose-700 mt-1">⚠ Flagged by admin</p>}
+                        {h.flagged && <p className="text-xs font-bold text-rose-700 mt-1">⚠ Flagged by admin</p>}
                       </button>
                     );
                   })}
-                  {pickerList.length === 0 && <p className="text-xs font-semibold text-slate-500 col-span-2 py-4 text-center">No hospitals match your search.</p>}
+                  {pickerList.length === 0 && <p className="text-sm font-semibold text-slate-500 col-span-2 py-6 text-center">No hospitals match your search.</p>}
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <button onClick={() => runCompare()} disabled={loading || selectedIds.length < 2} className="px-5 h-11 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 text-white text-xs font-black flex items-center gap-1.5 disabled:opacity-50 hover:shadow-md transition-all">
+                <div className="mt-4 pt-3 border-t border-slate-200/70 flex flex-wrap items-center gap-2.5">
+                  <button onClick={() => runCompare()} disabled={loading || selectedIds.length < 2} className="px-5 h-11 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50 hover:shadow-md transition-all">
                     {loading ? <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">compare_arrows</span>}
                     {loading ? 'Comparing…' : `Compare ${selectedIds.length || ''} hospitals`}
                   </button>
                   {selectedIds.length > 0 && (
-                    <button onClick={() => { setSelectedIds([]); setResult(null); }} className="px-4 h-11 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-black hover:bg-slate-50">Clear selection</button>
+                    <button onClick={() => { setSelectedIds([]); setResult(null); }} className="px-4 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50">Clear</button>
                   )}
-                  <Link to="/patient/find-care" className="px-4 h-11 rounded-xl bg-white border border-slate-200 text-teal-800 text-xs font-black hover:bg-teal-50 flex items-center gap-1.5">
+                  <Link to="/patient/find-care" className="px-4 h-11 rounded-xl bg-white border border-slate-200 text-teal-800 text-sm font-bold hover:bg-teal-50 flex items-center gap-1.5 ml-auto">
                     <span className="material-symbols-outlined text-[17px]">travel_explore</span> Discover on map
                   </Link>
                 </div>
-                {selectedIds.length === 1 && <p className="mt-2 text-[11px] font-bold text-amber-700">Select at least one more hospital to compare.</p>}
+                {selectedIds.length === 1 && <p className="mt-2 text-xs font-bold text-amber-700">Select at least one more hospital to compare.</p>}
                 {err && <p className="mt-2 text-xs font-bold text-rose-700">{err}</p>}
                 {planMsg && <p className="mt-2 text-xs font-bold text-emerald-700">{planMsg}</p>}
               </div>
@@ -445,9 +442,9 @@ export default function Compare() {
 
             {!loading && !result && (
               <div className="glass-card rounded-2xl p-8 text-center">
-                <span className="material-symbols-outlined text-teal-700 text-[36px]">compare_arrows</span>
-                <h3 className="font-heading font-black text-lg text-slate-900 mt-2">Compare and make a smarter decision</h3>
-                <p className="text-xs text-slate-500 font-medium mt-1 max-w-xl mx-auto">Choose a treatment, set your priorities, select 2–6 hospitals and press Compare. You will see each hospital's cost range, match score, reasons and trade-offs.</p>
+                <span className="material-symbols-outlined text-teal-700 text-[40px]">compare_arrows</span>
+                <h3 className="font-heading font-black text-xl text-slate-900 mt-2">Compare and make a smarter decision</h3>
+                <p className="text-sm text-slate-600 font-medium mt-1.5 max-w-xl mx-auto">Choose a treatment, set your priorities, select 2–6 hospitals and press Compare. You will see each hospital's cost range, match score, reasons and trade-offs.</p>
               </div>
             )}
           </div>

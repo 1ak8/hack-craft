@@ -8,11 +8,7 @@ const PRIMARY = [
   { to: '/patient/estimator', label: 'Cost Estimator', icon: 'calculate' },
   { to: '/patient/find-care', label: 'Find Care', icon: 'local_hospital' },
   { to: '/patient/compare', label: 'Compare', icon: 'compare_arrows' },
-  { to: '/patient/plans', label: 'My Plans', icon: 'event_note' },
-  { to: '/patient/reports', label: 'Reports', icon: 'lab_profile' },
-  { to: '/patient/claim-check', label: 'Claim Check', icon: 'fact_check' },
   { to: '/patient/profile', label: 'Health Profile', icon: 'person' },
-  { to: '/patient/emergency', label: 'Emergency', icon: 'emergency', cls: 'text-rose-700 hover:bg-rose-50 hover:text-rose-800' },
 ];
 
 export default function PatientNavbar() {
@@ -46,7 +42,7 @@ export default function PatientNavbar() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0 overflow-x-auto scrollbar-hide px-2 ml-2">
+        <nav className="hidden lg:flex items-center justify-center gap-1.5 xl:gap-2 flex-1 min-w-0 overflow-x-auto scrollbar-hide px-2">
           {PRIMARY.map((item) => (
             <Link key={item.to} to={item.to} className={navCls(isActive(item), item.cls)}>
               <span className="material-symbols-outlined text-[18px]">{item.icon}</span>

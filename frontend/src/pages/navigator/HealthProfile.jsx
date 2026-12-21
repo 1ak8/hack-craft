@@ -152,163 +152,171 @@ export default function HealthProfile() {
       {err && <ErrorBox message={err} />}
 
       {loading ? <Spinner label="Loading your profile…" /> : (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-          <div className="xl:col-span-8 space-y-5">
-            {/* Consent */}
-            <section className={`glass-card rounded-2xl p-5 border ${consentGiven ? 'border-emerald-300' : 'border-amber-300'}`}>
-              <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${consentGiven ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-700'}`}>
-                  <span className="material-symbols-outlined text-[26px]">{consentGiven ? 'verified_user' : 'shield'}</span>
-                </div>
-                <div className="flex-1">
-                  <h2 className="font-heading font-black text-lg text-slate-900 flex flex-wrap items-center gap-2">
-                    Data use consent
-                    <span className={`px-2 py-0.5 rounded-full border text-[10px] font-black uppercase tracking-wider ${consentGiven ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>{consentGiven ? 'Active' : 'Not given'}</span>
-                  </h2>
-                  <p className="text-xs font-semibold text-slate-600 leading-relaxed mt-1">
-                    SehatSaarthi uses your health details (age, conditions, city) only for personalised cost estimates, reminders and AI journey planning. We never sell your data to third parties. You can revoke consent at any time.
-                  </p>
-                  {profile?.consent?.givenAt && <p className="text-[10.5px] font-bold text-slate-500 mt-1.5">Given on {fmtDateTime(profile.consent.givenAt)}{profile.consent.version ? ` · Policy ${profile.consent.version}` : ''}</p>}
-                  {profile?.consent?.revokedAt && !consentGiven && <p className="text-[10.5px] font-bold text-amber-700">Last revoked on {fmtDateTime(profile.consent.revokedAt)}</p>}
-                  {profile?.consent?.purpose && <p className="text-[10.5px] font-semibold text-slate-400 mt-0.5">Purpose: {profile.consent.purpose}</p>}
-                </div>
-                <button onClick={toggleConsent} disabled={consentBusy} className={`h-11 px-5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-60 ${consentGiven ? 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50' : 'bg-gradient-to-r from-teal-700 to-emerald-600 text-white hover:shadow-md'}`}>
-                  <span className="material-symbols-outlined text-[18px]">{consentBusy ? 'progress_activity' : consentGiven ? 'shield' : 'verified_user'}</span>
-                  {consentBusy ? 'Updating…' : consentGiven ? 'Revoke consent' : 'Give consent'}
-                </button>
+        <div className="space-y-5">
+          {/* Consent */}
+          <section className={`glass-card rounded-2xl p-5 border ${consentGiven ? 'border-emerald-300' : 'border-amber-300'}`}>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${consentGiven ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-700'}`}>
+                <span className="material-symbols-outlined text-[26px]">{consentGiven ? 'verified_user' : 'shield'}</span>
               </div>
-            </section>
-
-            {/* Profile form */}
-            <form onSubmit={save} className="glass-card rounded-2xl p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2"><span className="material-symbols-outlined text-teal-700">badge</span> Personal &amp; health details</h2>
-                <span className="text-[10px] font-bold text-slate-400">Optional fields — only fill in what you want to share</span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <div className="sm:col-span-2 lg:col-span-1">
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Full name</label>
-                  <input value={form.fullName} onChange={(e) => setF('fullName', e.target.value)} placeholder="Your name" className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Age</label>
-                  <input type="number" min={0} max={120} value={form.age} onChange={(e) => setF('age', e.target.value)} placeholder="e.g. 34" className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Gender</label>
-                  <select value={form.gender} onChange={(e) => setF('gender', e.target.value)} className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
-                    {GENDERS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">City</label>
-                  <select value={form.cityId} onChange={(e) => setF('cityId', e.target.value)} className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
-                    <option value="">Select city…</option>
-                    {(meta?.cities || []).map((c) => <option key={c.id} value={c.id}>{c.name}, {c.state}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Blood group</label>
-                  <select value={form.bloodGroup} onChange={(e) => setF('bloodGroup', e.target.value)} className="w-full h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
-                    {BLOOD_GROUPS.map((b) => <option key={b} value={b}>{b || 'Unknown'}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Emergency contact</label>
-                  <input value={form.emergencyContact} onChange={(e) => setF('emergencyContact', e.target.value.replace(/[^0-9+]/g, '').slice(0, 14))} placeholder="10-digit mobile" className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">ABHA ID (optional)</label>
-                  <input value={form.abhaId} onChange={(e) => setF('abhaId', e.target.value)} placeholder="e.g. 91-XXXX-XXXX-XXXX" className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
-                </div>
-                <div className="sm:col-span-2 lg:col-span-3">
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Existing conditions <span className="normal-case tracking-normal font-bold text-slate-400">(comma separated)</span></label>
-                  <input value={form.conditions} onChange={(e) => setF('conditions', e.target.value)} placeholder="e.g. Type 2 Diabetes, Hypertension" className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
-                </div>
-                <div className="sm:col-span-2 lg:col-span-3">
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Allergies <span className="normal-case tracking-normal font-bold text-slate-400">(comma separated)</span></label>
-                  <input value={form.allergies} onChange={(e) => setF('allergies', e.target.value)} placeholder="e.g. Penicillin, Dust" className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
-                </div>
-                <div className="sm:col-span-2 lg:col-span-3">
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Current medications <span className="normal-case tracking-normal font-bold text-slate-400">(comma separated)</span></label>
-                  <input value={form.medications} onChange={(e) => setF('medications', e.target.value)} placeholder="e.g. Metformin 500mg, Amlodipine 5mg" className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+              <div className="flex-1">
+                <h2 className="font-heading font-black text-lg text-slate-900 flex flex-wrap items-center gap-2">
+                  Data use consent
+                  <span className={`px-2.5 py-0.5 rounded-full border text-xs font-bold uppercase tracking-wider ${consentGiven ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>{consentGiven ? 'Active' : 'Not given'}</span>
+                </h2>
+                <p className="text-sm font-medium text-slate-600 leading-relaxed mt-1">
+                  SehatSaarthi uses your health details (age, conditions, city) only for personalised cost estimates, reminders and AI journey planning. We never sell your data to third parties.
+                </p>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs font-semibold text-slate-500">
+                  {profile?.consent?.givenAt && <span>Given on {fmtDateTime(profile.consent.givenAt)}{profile.consent.version ? ` · Policy ${profile.consent.version}` : ''}</span>}
+                  {profile?.consent?.revokedAt && !consentGiven && <span className="text-amber-700">Last revoked on {fmtDateTime(profile.consent.revokedAt)}</span>}
+                  {profile?.consent?.purpose && <span>Purpose: {profile.consent.purpose}</span>}
                 </div>
               </div>
+              <button onClick={toggleConsent} disabled={consentBusy} className={`h-11 px-5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-60 ${consentGiven ? 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50' : 'bg-gradient-to-r from-teal-700 to-emerald-600 text-white hover:shadow-md'}`}>
+                <span className="material-symbols-outlined text-[18px]">{consentBusy ? 'progress_activity' : consentGiven ? 'shield' : 'verified_user'}</span>
+                {consentBusy ? 'Updating…' : consentGiven ? 'Revoke consent' : 'Give consent'}
+              </button>
+            </div>
+          </section>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <button type="submit" disabled={busy === 'save'} className="px-5 h-11 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 text-white text-xs font-black flex items-center gap-1.5 disabled:opacity-60">
-                  <span className="material-symbols-outlined text-[18px]">{busy === 'save' ? 'progress_activity' : 'save'}</span>{busy === 'save' ? 'Saving…' : 'Save profile'}
-                </button>
-                <button type="button" onClick={() => { setForm({ fullName: profile?.fullName || '', age: profile?.age ?? '', gender: profile?.gender || '', cityId: profile?.cityId || '', bloodGroup: profile?.bloodGroup || '', conditions: listToStr(profile?.conditions), allergies: listToStr(profile?.allergies), medications: listToStr(profile?.medications), emergencyContact: profile?.emergencyContact || '', abhaId: profile?.abhaId || '' }); }} className="px-4 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-black hover:bg-slate-50">Reset</button>
-                {profile?.updatedAt && <span className="text-[10.5px] font-bold text-slate-400 ml-auto">Last saved {fmtDateTime(profile.updatedAt)}</span>}
+          {/* Profile form */}
+          <form onSubmit={save} className="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2"><span className="material-symbols-outlined text-teal-700">badge</span> Personal &amp; health details</h2>
+              <span className="text-xs font-semibold text-slate-400">Optional fields — only fill in what you want to share</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Full name</label>
+                <input value={form.fullName} onChange={(e) => setF('fullName', e.target.value)} placeholder="Your name" className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
               </div>
-              <p className="text-[10px] font-semibold text-slate-400 leading-relaxed">These details are not for diagnosis — only to personalise your plans, estimates and reminders. The AI journey planner can take your conditions, age and city into account.</p>
-            </form>
-
-            {/* Privacy controls */}
-            <section className="glass-card rounded-2xl p-5">
-              <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2 mb-1"><span className="material-symbols-outlined text-teal-700">privacy_tip</span> Your data, your control</h2>
-              <p className="text-xs font-semibold text-slate-500 mb-4">DPDP-style privacy controls: data export (portability), right to erasure, consent management and an activity log — all self-service.</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4">
-                  <div className="flex items-center gap-2"><span className="material-symbols-outlined text-sky-700">download</span><h3 className="text-sm font-black text-slate-900">Export my data</h3></div>
-                  <p className="text-[11px] font-semibold text-slate-600 mt-1 leading-relaxed">Download a full JSON copy of your profile, plans, reports, claim checks and bookings.</p>
-                  <button onClick={doExport} disabled={busy === 'export'} className="mt-3 px-4 py-2.5 rounded-xl bg-sky-700 text-white text-xs font-black hover:bg-sky-800 disabled:opacity-60 flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[17px]">{busy === 'export' ? 'progress_activity' : 'download'}</span>{busy === 'export' ? 'Preparing…' : 'Download JSON'}
-                  </button>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Age</label>
+                <input type="number" min={0} max={120} value={form.age} onChange={(e) => setF('age', e.target.value)} placeholder="e.g. 34" className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Gender</label>
+                <select value={form.gender} onChange={(e) => setF('gender', e.target.value)} className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                  {GENDERS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Blood group</label>
+                <select value={form.bloodGroup} onChange={(e) => setF('bloodGroup', e.target.value)} className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                  {BLOOD_GROUPS.map((b) => <option key={b} value={b}>{b || 'Unknown'}</option>)}
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">City</label>
+                <select value={form.cityId} onChange={(e) => setF('cityId', e.target.value)} className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                  <option value="">Select city…</option>
+                  {(meta?.cities || []).map((c) => <option key={c.id} value={c.id}>{c.name}, {c.state}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Emergency contact</label>
+                <input value={form.emergencyContact} onChange={(e) => setF('emergencyContact', e.target.value.replace(/[^0-9+]/g, '').slice(0, 14))} placeholder="10-digit mobile" className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">ABHA ID (optional)</label>
+                <input value={form.abhaId} onChange={(e) => setF('abhaId', e.target.value)} placeholder="e.g. 91-XXXX-XXXX-XXXX" className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+              </div>
+              <div className="sm:col-span-2 lg:col-span-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Existing conditions <span className="normal-case font-medium text-slate-400">(comma separated)</span></label>
+                  <input value={form.conditions} onChange={(e) => setF('conditions', e.target.value)} placeholder="e.g. Type 2 Diabetes, Hypertension" className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
                 </div>
-                <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-4">
-                  <div className="flex items-center gap-2"><span className="material-symbols-outlined text-rose-700">delete_forever</span><h3 className="text-sm font-black text-slate-900">Delete my health data</h3></div>
-                  <p className="text-[11px] font-semibold text-slate-600 mt-1 leading-relaxed">Plans, analysed reports, claim checks, bookings and your profile will be permanently deleted. Your login account stays active.</p>
-                  {!showDeleteConfirm ? (
-                    <button onClick={() => setShowDeleteConfirm(true)} className="mt-3 px-4 py-2.5 rounded-xl bg-white border border-rose-300 text-rose-700 text-xs font-black hover:bg-rose-50 flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[17px]">delete_forever</span>Delete my data
-                    </button>
-                  ) : (
-                    <div className="mt-3 rounded-xl bg-white border border-rose-300 p-3">
-                      <p className="text-[11px] font-black text-rose-800">Are you sure? This action cannot be undone.</p>
-                      <div className="flex gap-2 mt-2">
-                        <button onClick={doDelete} disabled={dangerBusy} className="px-3.5 py-2 rounded-lg bg-rose-600 text-white text-[11px] font-black hover:bg-rose-700 disabled:opacity-60 flex items-center gap-1">
-                          {dangerBusy ? <span className="material-symbols-outlined text-[15px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[15px]">delete_forever</span>}Yes, delete everything
-                        </button>
-                        <button onClick={() => setShowDeleteConfirm(false)} disabled={dangerBusy} className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-black hover:bg-slate-50">Cancel</button>
-                      </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Allergies <span className="normal-case font-medium text-slate-400">(comma separated)</span></label>
+                  <input value={form.allergies} onChange={(e) => setF('allergies', e.target.value)} placeholder="e.g. Penicillin, Dust" className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Current medications <span className="normal-case font-medium text-slate-400">(comma separated)</span></label>
+                  <input value={form.medications} onChange={(e) => setF('medications', e.target.value)} placeholder="e.g. Metformin 500mg, Amlodipine 5mg" className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button type="submit" disabled={busy === 'save'} className="px-6 h-11 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 text-white text-sm font-bold flex items-center gap-2 disabled:opacity-60">
+                <span className="material-symbols-outlined text-[18px]">{busy === 'save' ? 'progress_activity' : 'save'}</span>{busy === 'save' ? 'Saving…' : 'Save profile'}
+              </button>
+              <button type="button" onClick={() => { setForm({ fullName: profile?.fullName || '', age: profile?.age ?? '', gender: profile?.gender || '', cityId: profile?.cityId || '', bloodGroup: profile?.bloodGroup || '', conditions: listToStr(profile?.conditions), allergies: listToStr(profile?.allergies), medications: listToStr(profile?.medications), emergencyContact: profile?.emergencyContact || '', abhaId: profile?.abhaId || '' }); }} className="px-5 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50">Reset</button>
+              {profile?.updatedAt && <span className="text-xs font-semibold text-slate-400 ml-auto">Last saved {fmtDateTime(profile.updatedAt)}</span>}
+            </div>
+            <p className="text-xs font-medium text-slate-500 leading-relaxed">These details are not for diagnosis — only to personalise your plans, estimates and reminders. The AI journey planner can take your conditions, age and city into account.</p>
+          </form>
+
+          {/* Bottom balanced row: Privacy controls + Activity */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <section className="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2 mb-1"><span className="material-symbols-outlined text-teal-700">privacy_tip</span> Your data, your control</h2>
+                <p className="text-sm font-medium text-slate-500 mb-4">DPDP-style privacy controls: data export (portability), right to erasure, consent management and an activity log.</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center gap-2"><span className="material-symbols-outlined text-sky-700">download</span><h3 className="text-sm font-black text-slate-900">Export my data</h3></div>
+                      <p className="text-xs font-medium text-slate-600 mt-1.5 leading-relaxed">Download a full JSON copy of your profile, plans, reports, claim checks and bookings.</p>
                     </div>
-                  )}
+                    <button onClick={doExport} disabled={busy === 'export'} className="mt-4 px-4 py-2.5 rounded-xl bg-sky-700 text-white text-xs font-bold hover:bg-sky-800 disabled:opacity-60 flex items-center justify-center gap-1.5">
+                      <span className="material-symbols-outlined text-[17px]">{busy === 'export' ? 'progress_activity' : 'download'}</span>{busy === 'export' ? 'Preparing…' : 'Download JSON'}
+                    </button>
+                  </div>
+                  <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-4 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center gap-2"><span className="material-symbols-outlined text-rose-700">delete_forever</span><h3 className="text-sm font-black text-slate-900">Delete my health data</h3></div>
+                      <p className="text-xs font-medium text-slate-600 mt-1.5 leading-relaxed">Plans, analysed reports, claim checks, bookings and profile will be permanently deleted.</p>
+                    </div>
+                    {!showDeleteConfirm ? (
+                      <button onClick={() => setShowDeleteConfirm(true)} className="mt-4 px-4 py-2.5 rounded-xl bg-white border border-rose-300 text-rose-700 text-xs font-bold hover:bg-rose-50 flex items-center justify-center gap-1.5">
+                        <span className="material-symbols-outlined text-[17px]">delete_forever</span>Delete my data
+                      </button>
+                    ) : (
+                      <div className="mt-4 rounded-xl bg-white border border-rose-300 p-3">
+                        <p className="text-xs font-bold text-rose-800">Are you sure? This cannot be undone.</p>
+                        <div className="flex gap-2 mt-2">
+                          <button onClick={doDelete} disabled={dangerBusy} className="px-3.5 py-2 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 disabled:opacity-60 flex items-center gap-1">
+                            {dangerBusy ? <span className="material-symbols-outlined text-[15px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[15px]">delete_forever</span>}Yes, delete
+                          </button>
+                          <button onClick={() => setShowDeleteConfirm(false)} disabled={dangerBusy} className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50">Cancel</button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] font-semibold text-slate-600">
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start gap-2"><span className="material-symbols-outlined text-teal-700 text-[18px]">encrypted</span><span><b className="text-slate-800">Encrypted transport</b><br />HTTPS + JWT auth; the password hash (bcrypt) is never exposed.</span></div>
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start gap-2"><span className="material-symbols-outlined text-teal-700 text-[18px]">visibility_off</span><span><b className="text-slate-800">Minimal data</b><br />Reports and bills contain only essential text; sample data is synthetic.</span></div>
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start gap-2"><span className="material-symbols-outlined text-teal-700 text-[18px]">receipt_long</span><span><b className="text-slate-800">Audit trail</b><br />Every consent, export, delete and profile change is logged.</span></div>
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-medium text-slate-600">
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start gap-2"><span className="material-symbols-outlined text-teal-700 text-[18px]">encrypted</span><span><b className="text-slate-800">Encrypted</b><br />HTTPS + JWT auth; password never exposed.</span></div>
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start gap-2"><span className="material-symbols-outlined text-teal-700 text-[18px]">visibility_off</span><span><b className="text-slate-800">Minimal data</b><br />Only essential text; synthetic samples.</span></div>
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start gap-2"><span className="material-symbols-outlined text-teal-700 text-[18px]">receipt_long</span><span><b className="text-slate-800">Audit trail</b><br />Consent, export &amp; edits logged.</span></div>
               </div>
             </section>
-          </div>
 
-          {/* Activity */}
-          <aside className="xl:col-span-4">
-            <div className="glass-card rounded-2xl p-5 xl:sticky xl:top-24">
-              <div className="flex items-center justify-between mb-3">
+            {/* Activity */}
+            <aside className="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col">
+              <div className="flex items-center justify-between mb-2">
                 <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2"><span className="material-symbols-outlined text-teal-700">history</span> My activity</h2>
-                <button onClick={() => getMyActivity().then((a) => setActivity(a || [])).catch(() => {})} className="text-[11px] font-black text-teal-700 hover:underline flex items-center gap-1"><span className="material-symbols-outlined text-[15px]">refresh</span>Refresh</button>
+                <button onClick={() => getMyActivity().then((a) => setActivity(a || [])).catch(() => {})} className="text-xs font-bold text-teal-700 hover:underline flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">refresh</span>Refresh</button>
               </div>
-              <p className="text-[10.5px] font-semibold text-slate-500 mb-3">Your latest privacy-relevant activities (audit log).</p>
-              {activity.length === 0 && <p className="text-xs font-semibold text-slate-500 py-4 text-center">No activity recorded yet.</p>}
-              <ol className="relative border-l-2 border-slate-200 ml-2 space-y-3 max-h-[620px] overflow-y-auto pr-1">
+              <p className="text-xs font-medium text-slate-500 mb-4">Your latest privacy-relevant activities (audit log).</p>
+              {activity.length === 0 && <p className="text-sm font-medium text-slate-500 py-8 text-center">No activity recorded yet.</p>}
+              <ol className="relative border-l-2 border-slate-200 ml-2.5 space-y-3.5 max-h-[340px] overflow-y-auto pr-1 flex-1">
                 {activity.map((a) => {
                   const m = ACTION_META[a.action] || { icon: 'circle', cls: 'text-slate-600 bg-slate-100 border-slate-200', label: a.action };
                   return (
                     <li key={a._id} className="ml-4 relative">
                       <span className={`absolute -left-[29px] top-0.5 w-5 h-5 rounded-full border flex items-center justify-center ${m.cls}`}><span className="material-symbols-outlined text-[12px]">{m.icon}</span></span>
-                      <p className="text-[11.5px] font-black text-slate-800 leading-snug">{m.label}</p>
-                      <p className="text-[10px] font-bold text-slate-400 mt-0.5">{fmtDateTime(a.createdAt)}{a.entity ? ` · ${a.entity}` : ''}</p>
+                      <p className="text-xs sm:text-sm font-bold text-slate-800 leading-snug">{m.label}</p>
+                      <p className="text-xs font-medium text-slate-400 mt-0.5">{fmtDateTime(a.createdAt)}{a.entity ? ` · ${a.entity}` : ''}</p>
                     </li>
                   );
                 })}
               </ol>
-            </div>
-          </aside>
+            </aside>
+          </div>
         </div>
       )}
     </PageShell>

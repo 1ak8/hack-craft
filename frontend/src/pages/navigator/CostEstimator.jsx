@@ -114,118 +114,135 @@ export default function CostEstimator() {
     >
       {loadErr && <ErrorBox message={loadErr} />}
       {!meta && !loadErr ? <Spinner label="Loading estimator…" /> : meta && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-          {/* Form */}
-          <section className="xl:col-span-4 glass-card rounded-2xl p-5 h-fit xl:sticky xl:top-[84px]">
-            <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2 mb-4">
-              <span className="material-symbols-outlined text-teal-700">tune</span> Treatment details
-            </h2>
+        <div className="space-y-6">
+          {/* Top Full-Width Configuration Bar */}
+          <section className="glass-card rounded-2xl p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2">
+                <span className="material-symbols-outlined text-teal-700">tune</span> Configure your treatment estimate
+              </h2>
+              {!hospitalInfo && (
+                <p className="text-xs font-semibold text-slate-500">
+                  Want an exact hospital? Pick one in{' '}
+                  <Link to={`/patient/find-care?specialty=${encodeURIComponent(treatment?.specialty || '')}`} className="text-teal-700 font-bold hover:underline">
+                    Find Care
+                  </Link>
+                </p>
+              )}
+            </div>
 
-            <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">Treatment / Procedure</label>
-            <select value={form.treatmentId} onChange={(e) => set('treatmentId', e.target.value)} className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
-              {Object.entries(grouped).map(([group, list]) => (
-                <optgroup key={group} label={group}>
-                  {list.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                </optgroup>
-              ))}
-            </select>
-            {treatment && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                <span className="px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[10px] font-black text-teal-800">{treatment.specialty}</span>
-                <span className="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-black text-slate-600 capitalize">{treatment.kind.replace('_', ' ')}</span>
-                {treatment.stayDays > 0 && <span className="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-black text-slate-600">~{treatment.stayDays} day stay</span>}
-              </div>
-            )}
-
-            <div className="mt-4">
-              <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">Facility</label>
-              {hospitalInfo ? (
-                <div className="rounded-xl border border-teal-300 bg-teal-50 px-3 py-2.5 flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-xs font-black text-teal-900 leading-snug flex items-center gap-1"><span className="material-symbols-outlined text-[15px]">local_hospital</span>{hospitalInfo.name}</p>
-                    <p className="text-[10px] font-bold text-teal-700 mt-0.5">{hospitalInfo.categoryName} · {hospitalInfo.city}</p>
-                    {hospitalInfo.flagged && <p className="text-[10px] font-black text-rose-700 mt-0.5">⚠ Flagged by admin — verify before proceeding</p>}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+              {/* Treatment */}
+              <div className="md:col-span-4">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Treatment / Procedure</label>
+                <select value={form.treatmentId} onChange={(e) => set('treatmentId', e.target.value)} className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                  {Object.entries(grouped).map(([group, list]) => (
+                    <optgroup key={group} label={group}>
+                      {list.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                    </optgroup>
+                  ))}
+                </select>
+                {treatment && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    <span className="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-xs font-bold text-teal-800">{treatment.specialty}</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600 capitalize">{treatment.kind.replace('_', ' ')}</span>
+                    {treatment.stayDays > 0 && <span className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600">~{treatment.stayDays} day stay</span>}
                   </div>
-                  <button type="button" onClick={() => { setHospitalInfo(null); setForm((f) => ({ ...f, hospitalId: '' })); }} className="shrink-0 text-[10px] font-black text-teal-800 underline">Change</button>
+                )}
+              </div>
+
+              {/* Facility */}
+              <div className="md:col-span-5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Facility &amp; Location</label>
+                {hospitalInfo ? (
+                  <div className="rounded-xl border border-teal-300 bg-teal-50 px-3.5 py-2.5 flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-black text-teal-900 leading-snug flex items-center gap-1.5"><span className="material-symbols-outlined text-[16px]">local_hospital</span>{hospitalInfo.name}</p>
+                      <p className="text-xs font-semibold text-teal-700 mt-0.5">{hospitalInfo.categoryName} · {hospitalInfo.city}</p>
+                      {hospitalInfo.flagged && <p className="text-xs font-bold text-rose-700 mt-0.5">⚠ Flagged by admin — verify before proceeding</p>}
+                    </div>
+                    <button type="button" onClick={() => { setHospitalInfo(null); setForm((f) => ({ ...f, hospitalId: '' })); }} className="shrink-0 text-xs font-bold text-teal-800 underline">Change</button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <select value={form.cityId} onChange={(e) => { set('cityId', e.target.value); set('hospitalId', ''); }} className="h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                        {meta.cities.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.state})</option>)}
+                      </select>
+                      <select value={form.hospitalCategory} onChange={(e) => { set('hospitalCategory', e.target.value); set('hospitalId', ''); }} className="h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                        {meta.hospitalCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                      </select>
+                    </div>
+                    <p className="mt-1.5 text-xs font-medium text-slate-500">
+                      {meta.hospitalCategories.find((c) => c.id === form.hospitalCategory)?.note}
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {/* Age & Co-morbidities */}
+              <div className="md:col-span-3 grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Patient age</label>
+                  <input type="number" min={0} max={110} value={form.age} onChange={(e) => set('age', e.target.value)} className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
                 </div>
-              ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <select value={form.cityId} onChange={(e) => { set('cityId', e.target.value); set('hospitalId', ''); }} className="h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
-                  {meta.cities.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.state})</option>)}
-                </select>
-                <select value={form.hospitalCategory} onChange={(e) => { set('hospitalCategory', e.target.value); set('hospitalId', ''); }} className="h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
-                  {meta.hospitalCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </select>
-              </div>
-              )}
-              {!hospitalInfo && (
-                <p className="mt-1.5 text-[10px] font-semibold text-slate-400">
-                  {meta.hospitalCategories.find((c) => c.id === form.hospitalCategory)?.note}
-                </p>
-              )}
-              {!hospitalInfo && (
-                <p className="mt-2 text-[10px] font-semibold text-slate-500">
-                  Want an exact hospital? Pick one in <Link to={`/patient/find-care?specialty=${encodeURIComponent(treatment?.specialty || '')}`} className="text-teal-700 font-black hover:underline">Find Care</Link> and use "Estimate here".
-                </p>
-              )}
-            </div>
-
-            <div className="mt-4">
-              <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">Room category</label>
-              <div className="grid grid-cols-2 gap-2">
-                {meta.roomCategories.map((r) => (
-                  <button key={r.id} type="button" onClick={() => set('roomCategory', r.id)} className={`text-left px-3 py-2 rounded-xl border transition-all ${form.roomCategory === r.id ? 'border-teal-500 bg-teal-50 ring-2 ring-teal-500/20' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
-                    <span className="block text-xs font-black text-slate-800">{r.name}</span>
-                    <span className="block text-[10px] font-bold text-slate-500">{inr(r.baseRate)}/day base</span>
-                  </button>
-                ))}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Co-morbidities</label>
+                  <select value={form.comorbidities} onChange={(e) => set('comorbidities', Number(e.target.value))} className="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                    {[0, 1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 mt-4">
-              <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">Patient age</label>
-                <input type="number" min={0} max={110} value={form.age} onChange={(e) => set('age', e.target.value)} className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+            {/* Room category + Actions row */}
+            <div className="mt-5 pt-4 border-t border-slate-200/70 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div className="flex-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Room category</label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {meta.roomCategories.map((r) => (
+                    <button key={r.id} type="button" onClick={() => set('roomCategory', r.id)} className={`text-left px-3.5 py-2.5 rounded-xl border transition-all ${form.roomCategory === r.id ? 'border-teal-500 bg-teal-50 ring-2 ring-teal-500/20' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
+                      <span className="block text-sm font-bold text-slate-900">{r.name}</span>
+                      <span className="block text-xs font-semibold text-slate-500">{inr(r.baseRate)}/day base</span>
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">Co-morbidities</label>
-                <select value={form.comorbidities} onChange={(e) => set('comorbidities', Number(e.target.value))} className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
-                  {[0, 1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
+
+              <div className="flex flex-wrap sm:flex-nowrap gap-2.5 shrink-0">
+                <button onClick={runEstimate} disabled={!!loading} className="flex-1 sm:flex-none px-6 h-11 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60 hover:shadow-md transition-all">
+                  {loading === 'estimate' ? <span className="material-symbols-outlined text-[19px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[19px]">calculate</span>}
+                  {loading === 'estimate' ? 'Calculating…' : 'Estimate Cost'}
+                </button>
+                <button onClick={runPredict} disabled={!!loading} className="flex-1 sm:flex-none px-5 h-11 rounded-xl bg-white border border-teal-300 text-teal-800 text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60 hover:bg-teal-50 transition-all">
+                  {loading === 'predict' ? <span className="material-symbols-outlined text-[19px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[19px]">auto_awesome</span>}
+                  {loading === 'predict' ? 'Calculating…' : 'Smart AI Estimate'}
+                </button>
               </div>
             </div>
-
-            <button onClick={runEstimate} disabled={!!loading} className="mt-5 w-full h-11 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 text-white text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-60 hover:shadow-md transition-all">
-              {loading === 'estimate' ? <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">calculate</span>}
-              {loading === 'estimate' ? 'Calculating…' : 'Estimate Cost'}
-            </button>
-            <button onClick={runPredict} disabled={!!loading} className="mt-2 w-full h-11 rounded-xl bg-white border border-teal-300 text-teal-800 text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-60 hover:bg-teal-50 transition-all">
-              {loading === 'predict' ? <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">auto_awesome</span>}
-              {loading === 'predict' ? 'Calculating smart estimate…' : 'Smart AI Estimate'}
-            </button>
-            {err && <p className="mt-2 text-xs font-bold text-rose-700">{err}</p>}
-            {planMsg && <p className="mt-2 text-xs font-bold text-emerald-700">{planMsg}</p>}
+            {err && <p className="mt-3 text-sm font-bold text-rose-700">{err}</p>}
+            {planMsg && <p className="mt-3 text-sm font-bold text-emerald-700">{planMsg}</p>}
           </section>
 
           {/* Results */}
-          <section className="xl:col-span-8 space-y-5">
+          <section className="space-y-5">
             {!result && !prediction && !loading && (
-              <div className="glass-card rounded-2xl p-10 text-center">
-                <div className="w-16 h-16 mx-auto rounded-3xl bg-teal-50 border border-teal-200 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-teal-700 text-[34px]">receipt_long</span>
+              <div className="glass-card rounded-2xl p-8 text-center">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center">
+                  <span className="material-symbols-outlined text-teal-700 text-[30px]">receipt_long</span>
                 </div>
-                <h3 className="font-heading font-black text-xl text-slate-900 mt-4">Know your treatment cost upfront</h3>
-                <p className="text-sm text-slate-500 font-medium mt-1.5 max-w-lg mx-auto">Choose a treatment, city, hospital category and room on the left, then press <b>Estimate Cost</b>. You will get an itemised breakdown, cost range, confidence and data source.</p>
-                <div className="grid sm:grid-cols-3 gap-3 max-w-2xl mx-auto mt-6 text-left">
+                <h3 className="font-heading font-black text-xl text-slate-900 mt-3">Know your treatment cost upfront</h3>
+                <p className="text-sm text-slate-600 font-medium mt-1.5 max-w-xl mx-auto">Select a treatment, city, hospital category and room above, then press <b>Estimate Cost</b> for an itemised breakdown, cost range, confidence score and data sources.</p>
+                <div className="grid sm:grid-cols-3 gap-4 max-w-4xl mx-auto mt-6 text-left">
                   {[
                     { icon: 'list_alt', t: 'Itemised breakdown', d: 'Consultation, tests, procedure, room, medicines, follow-ups' },
                     { icon: 'speed', t: 'Range + confidence', d: 'Low–mid–high band with an explainable confidence score' },
                     { icon: 'verified', t: 'Source transparency', d: 'Every estimate cites its dataset and disclaimer' },
                   ].map((x) => (
-                    <div key={x.t} className="rounded-2xl border border-slate-200 bg-white p-3.5">
-                      <span className="material-symbols-outlined text-teal-700">{x.icon}</span>
-                      <p className="text-xs font-black text-slate-900 mt-1.5">{x.t}</p>
-                      <p className="text-[11px] text-slate-500 font-medium mt-0.5">{x.d}</p>
+                    <div key={x.t} className="rounded-2xl border border-slate-200 bg-white p-4">
+                      <span className="material-symbols-outlined text-teal-700 text-[24px]">{x.icon}</span>
+                      <p className="text-sm font-black text-slate-900 mt-2">{x.t}</p>
+                      <p className="text-xs text-slate-600 font-medium mt-1 leading-relaxed">{x.d}</p>
                     </div>
                   ))}
                 </div>
