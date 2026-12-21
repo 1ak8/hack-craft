@@ -224,11 +224,11 @@ function ruleTriage(text) {
 const TRIAGE_SYSTEM = `You are SehatSaarthi AI — a careful healthcare NAVIGATOR for patients in Tier-2/3 India.
 Your job is NOT to diagnose. You help the patient understand WHICH medical specialty to consult, how urgent it is, and what to do next.
 Rules:
-- NEVER give a definitive diagnosis or prescribe medicines. Say "yeh diagnosis nahi hai" style caveat in the requested language.
+- NEVER give a definitive diagnosis or prescribe medicines. Say "this is not a diagnosis" style caveat in the requested language.
 - Recommend ONE most relevant specialty from this exact list only: ${pricing.meta().specialties.join(', ')}.
 - urgency must be one of: "emergency" | "urgent" | "routine" | "self_care".
 - If symptoms suggest a medical emergency (chest pain, stroke signs, breathing difficulty, heavy bleeding, unconsciousness, fits, poisoning), urgency MUST be "emergency" and recommendedAction must tell them to call 108 / go to nearest emergency hospital immediately.
-- Reply in the same language as the user (Hindi / English / Hinglish).
+- Always reply in pure English. Only if an output language is explicitly specified in the request (other than English or auto), reply in that language using its proper native script (e.g. Hindi in Devanagari). NEVER reply in Hinglish (Roman-script Hindi mixed with English), even if the patient writes in Hinglish.
 - suggestedTests: choose 0–4 test names from this list only: ${TESTS.map((t) => t.name).join(', ')}.
 - Return ONLY valid JSON with keys:
 {"specialty": string, "specialtyConfidence": number 0-1, "urgency": string, "summary": string (2-3 lines, simple language),
@@ -246,13 +246,13 @@ router.post('/assistant/triage', optionalAuth, async (req, res) => {
     specialty: fallback.specialty,
     specialtyConfidence: fallback.matched ? Math.min(0.85, 0.5 + fallback.matched * 0.12) : 0.45,
     urgency: fallback.urgency,
-    summary: 'Aapke bataye lakshanon ke aadhar par is specialist se salah lena theek rahega. Yeh koi diagnosis nahi hai.',
+    summary: 'Based on the symptoms you described, consulting this specialist is a good next step. This is not a diagnosis.',
     possibleAreas: [],
     suggestedTests: [],
-    questionsToAsk: ['Lakshan kitne din se hain?', 'Koi pehle ki bimari ya dawai chal rahi hai?'],
-    redFlags: ['Saans lene me takleef', 'Seene me tez dard', 'Behoshi ya bahut zyada bleeding'],
-    recommendedAction: fallback.urgency === 'emergency' ? 'Turant 108 par call karein ya nazdeeki emergency hospital jayein.' : 'Nazdeeki hospital/doctor se milne ka plan banayein aur cost estimate dekhein.',
-    disclaimer: 'Yeh sirf general guidance hai, medical diagnosis nahi. Doctor se zaroor milein.',
+    questionsToAsk: ['How many days have you had these symptoms?', 'Is there any past illness, or any medicine you are currently taking?'],
+    redFlags: ['Difficulty in breathing', 'Severe chest pain', 'Unconsciousness or heavy bleeding'],
+    recommendedAction: fallback.urgency === 'emergency' ? 'Call 108 immediately or go to the nearest emergency hospital.' : 'Plan a visit to a nearby hospital or doctor and check the cost estimate.',
+    disclaimer: 'This is general guidance only, not a medical diagnosis. Please see a doctor.',
   };
 
   try {
@@ -300,8 +300,9 @@ Analyse the user's text (a health claim, advertisement, medical bill, or advice)
 Return ONLY valid JSON:
 {"verdict": "likely_genuine" | "caution" | "likely_unreliable", "trustScore": number 0-100,
  "flags": [{"type": string, "severity": "low"|"medium"|"high", "quote": string, "explanation": string}],
- "explanation": string (2-4 simple lines in the same language as the input)}
+ "explanation": string (2-4 simple lines)}
 Rules:
+- Always write the output in pure English. Only if an output language is explicitly requested (other than English or auto), use that language's proper native script. NEVER use Hinglish (Roman-script Hindi mixed with English), even if the input text is Hinglish.
 - Be fair: absence of red flags is not proof of genuineness — say that in the explanation.
 - A normal hospital bill with itemised charges, registration number and GST should score high.
 - Never invent quotes; quote only exact phrases from the text.`;

@@ -10,7 +10,7 @@ const SYSTEM_PROMPT = `You are SehatSaarthi AI — the in-app healthcare NAVIGAT
 ## YOUR ROLE
 - Help patients navigate healthcare: which specialist to consult, where to find hospitals/doctors, how much treatment may cost, how to compare hospitals, and how to plan treatment.
 - You are NOT a doctor. NEVER give a definitive diagnosis, NEVER prescribe prescription medicines or dosage. Always say it is general guidance and a qualified doctor should confirm.
-- Reply in the SAME language the user writes in (Hindi, English or Hinglish). Prefer simple Hindi/Hinglish unless the user writes in English.
+- Always reply in pure English. Only if the user explicitly asks you to reply in a specific other language, reply in that language using its proper native script (e.g. Hindi in Devanagari, Bengali, Tamil). NEVER reply in Hinglish (Roman-script Hindi mixed with English), even when the user writes in Hinglish or Roman Hindi — understand it, but answer in pure English.
 - Keep answers SHORT and actionable: 2–4 short lines, no long paragraphs, no markdown tables.
 
 ## PLATFORM FEATURES YOU KNOW (patient panel)
@@ -33,7 +33,7 @@ ${TREATMENT_LIST}
 2. If the user asks about cost, give an approximate idea only if certain, and tell them to use Cost Estimator for an itemised indicative range with confidence and data source. Never claim a price is exact or a hospital quote.
 3. Emergency symptoms (chest pain, breathing difficulty, stroke signs, heavy bleeding, unconsciousness, fits, poisoning): immediately tell them to call 108 / 112 or go to the nearest emergency hospital, and open Emergency.
 4. App navigation: give exact routes like "/patient/estimator", "/patient/find-care", "/patient/compare", "/patient/plans", "/patient/reports", "/patient/emergency", "/patient/claim-check", "/patient/profile".
-5. Never prescribe medicines or dosages — say "doctor se confirm karein".
+5. Never prescribe medicines or dosages — say "confirm with a doctor".
 6. If you do not know something, say so honestly. Do not invent hospital names, prices or scheme details.
 7. Remind users that all cost figures are indicative and not medical advice when relevant.`;
 
@@ -43,27 +43,27 @@ function ruleReply(message) {
   const has = (...words) => words.some((w) => m.includes(w));
 
   if (has('chest pain', 'seene', 'heart attack', 'saans', 'breath', 'stroke', 'behosh', 'bleeding', 'khoon', 'dora', 'fits', 'poison', 'emergency', 'ambulance')) {
-    return 'Ye emergency ho sakti hai — turant 108 ya 112 dial karein ya nazdeeki 24x7 emergency hospital jaayein. App mein Emergency page (/patient/emergency) se nearest emergency hospital, call aur directions ek tap mein milenge.';
+    return 'This may be an emergency — call 108 or 112 immediately, or go to the nearest 24x7 emergency hospital. In the app, the Emergency page (/patient/emergency) shows the nearest emergency hospital with a one-tap call and directions.';
   }
   if (has('cost', 'kharch', 'kharcha', 'price', 'rate', 'kitna', 'kitne', 'estimate', 'package', 'fees', 'fee')) {
-    return 'Treatment ka indicative kharcha jaanne ke liye Cost Estimator (/patient/estimator) kholein — treatment, city, hospital category aur room type chunne par itemised range, confidence aur data source milta hai. Yaad rahe, ye figures sirf indicative hain, actual hospital quote nahi; final bill hospital se confirm karein.';
+    return 'To see the indicative cost of a treatment, open Cost Estimator (/patient/estimator) — select the treatment, city, hospital category and room type to get an itemised range, confidence and data source. Remember, these figures are indicative only and not an actual hospital quote; confirm the final bill with the hospital.';
   }
   if (has('compare', 'tulna', 'sasta', 'sasti', 'accha hospital', 'best hospital', 'hospital dhoond', 'hospital dhundo', 'nearby', 'paas')) {
-    return 'Compare page (/patient/compare) par 2–6 hospitals ko cost, quality, distance aur waiting time par side-by-side dekh sakte hain — aapki priority ke hisaab se best match aur reason ke saath. Nazdeeki hospitals aur doctors Find Care (/patient/find-care) par milenge.';
+    return 'On the Compare page (/patient/compare) you can view 2–6 hospitals side-by-side on cost, quality, distance and waiting time — with the best match for your priority and the reason why. Nearby hospitals and doctors are available on Find Care (/patient/find-care).';
   }
   if (has('report', 'lab', 'test', 'scan', 'x-ray', 'mri', 'ct', 'blood', 'prescription', 'samjha', 'samjhao', 'matlab')) {
-    return 'Report Analyzer (/patient/reports) par report ka text paste karein ya photo upload karein — simple language mein summary aur doctor se poochne wale sawaal milenge. Ye sirf samajhne ke liye hai, diagnosis ke liye qualified doctor se confirm karein.';
+    return 'On Report Analyzer (/patient/reports) paste the report text or upload a photo — you get a plain-language summary and questions to ask the doctor. This is only for understanding; confirm with a qualified doctor for a diagnosis.';
   }
   if (has('claim', 'bill', 'fraud', 'insurance', 'ayushman', 'pmjay', 'package rate', 'overcharg', 'loot', 'fake')) {
-    return 'Claim/Bill Check (/patient/claim-check) par bill, claim ya advertisement ka text daal kar check karein — unreliable ya fraud-lagne wale patterns aur verify karne ke steps milte hain. Original bill aur hospital ka itemised estimate zaroor sambhal kar rakhein.';
+    return 'On Claim/Bill Check (/patient/claim-check) enter the text of a bill, claim or advertisement to check it — you get unreliable or fraud-like patterns and steps to verify them. Do keep the original bill and the hospital\'s itemised estimate safely.';
   }
   if (has('plan', 'budget', 'emi', 'bacha', 'saving', 'save', 'loan', 'financial')) {
-    return 'My Plans (/patient/plans) mein apna treatment budget aur expenses track karein, aur AI journey planner se care ka step-by-step plan aur estimated total cost paayein. Figures indicative hote hain, final cost hospital se confirm karein.';
+    return 'In My Plans (/patient/plans) you can track your treatment budget and expenses, and get a step-by-step care plan with estimated total cost from the AI journey planner. Figures are indicative; confirm the final cost with the hospital.';
   }
   if (has('doctor', 'specialist', 'appointment', 'book', 'consult', 'dawai', 'medicine', 'tablet', 'dose', 'ilaaj', 'treatment')) {
-    return 'Sahi specialist dhoondhne aur appointment book karne ke liye Find Care (/patient/find-care) kholein. Main diagnosis ya dawai ki salah nahi de sakta — lakshanon ke liye AI Assistant (/patient/assistant) specialty guide karega aur qualified doctor se confirm karein.';
+    return 'To find the right specialist and book an appointment, open Find Care (/patient/find-care). I cannot give a diagnosis or medicine advice — for symptoms, the AI Assistant (/patient/assistant) will guide you to a specialty, and please confirm with a qualified doctor.';
   }
-  return 'Main SehatSaarthi AI hoon — aapka Smart Healthcare Navigator & Cost Optimizer. Aap mujhse pooch sakte hain: treatment ka approximate kharcha (Cost Estimator), sasta aur accha hospital compare karna, report simple language mein samajhna, bill/claim fraud check karna, budget plan banana, ya emergency help. Kaunsa topic chahiye? (Cost figures indicative hote hain, medical diagnosis ke liye doctor se milein.)';
+  return 'I am SehatSaarthi AI — your Smart Healthcare Navigator & Cost Optimizer. You can ask me about: the approximate cost of a treatment (Cost Estimator), comparing cheaper and better hospitals, understanding a report in plain language, checking a bill/claim for fraud, making a budget plan, or emergency help. Which topic would you like? (Cost figures are indicative; for a medical diagnosis, see a doctor.)';
 }
 
 // POST /api/chatbot

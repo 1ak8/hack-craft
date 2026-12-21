@@ -23,21 +23,21 @@ const FILTERS = [
 function DoctorTopBar({ user, onLogout }) {
   return (
     <header className="fixed top-0 inset-x-0 z-40 h-[60px] bg-white/85 backdrop-blur-xl border-b border-slate-200/80">
-      <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+      <div className="w-full h-full px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-teal-700 to-emerald-500 text-white flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-[21px]">stethoscope</span>
           </div>
           <div className="min-w-0">
-            <p className="font-heading font-black text-[15px] text-slate-900 leading-none">SehatSaarthi <span className="text-teal-700">Doctor</span></p>
-            <p className="text-[10px] font-bold text-slate-400 truncate">Navigator panel · appointments only</p>
+            <p className="font-heading font-black text-base text-slate-900 leading-none">SehatSaarthi <span className="text-teal-700">Doctor</span></p>
+            <p className="text-xs font-semibold text-slate-500 truncate mt-0.5">Navigator panel · appointments &amp; profile</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-[11px] font-black text-teal-800">
-            <span className="material-symbols-outlined text-[15px]">person</span>{user?.name || 'Doctor'}
+        <div className="flex items-center gap-2.5">
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-xs font-bold text-teal-800">
+            <span className="material-symbols-outlined text-[16px]">person</span>{user?.name || 'Doctor'}
           </span>
-          <button onClick={onLogout} className="h-9 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-black hover:bg-slate-50 flex items-center gap-1">
+          <button onClick={onLogout} className="h-9 px-3.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[17px]">logout</span>Logout
           </button>
         </div>
@@ -100,7 +100,7 @@ export default function DoctorDashboard() {
         slots: form.slots.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 10),
         bio: form.bio, teleconsult: !!form.teleconsult,
       });
-      setSaveMsg('Profile updated — patients ko nayi fee, days aur slots turant dikhenge.');
+      setSaveMsg('Profile updated — patients will see the new fee, days and slots immediately.');
       setTimeout(() => setSaveMsg(''), 4000);
       loadProfile();
     } catch (e2) {
@@ -146,7 +146,7 @@ export default function DoctorDashboard() {
     <div className="min-h-screen bg-slate-50">
       <DoctorTopBar user={user} onLogout={logout} />
       <main className="pt-[60px]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="w-full px-3 sm:px-5 lg:px-6 py-5 sm:py-6">
           {/* Heading */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
             <div className="flex items-start gap-3">
@@ -155,7 +155,7 @@ export default function DoctorDashboard() {
               </div>
               <div>
                 <h1 className="font-heading font-black text-2xl sm:text-3xl text-slate-900 leading-tight">Doctor Navigator Panel</h1>
-                <p className="text-sm text-slate-500 font-medium mt-1 max-w-2xl">Appointment requests manage karein aur apni consultation fee, availability aur hospital details update karein — taaki patients aapko sahi cost ke saath find kar sakein.</p>
+                <p className="text-sm text-slate-500 font-medium mt-1 max-w-2xl">Manage appointment requests and update your consultation fee, availability and hospital details — so patients can find you at the right cost.</p>
               </div>
             </div>
             <button onClick={loadBookings} disabled={bookLoading} className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-black hover:bg-slate-50 flex items-center gap-1.5 self-start md:self-auto">
@@ -200,8 +200,8 @@ export default function DoctorDashboard() {
                 {!bookLoading && filtered.length === 0 && (
                   <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
                     <span className="material-symbols-outlined text-slate-400 text-[36px]">event_busy</span>
-                    <p className="text-sm font-black text-slate-700 mt-1">Is filter me koi appointment nahi</p>
-                    <p className="text-xs text-slate-500 font-medium mt-1">Jab patient Find Care se aapko book karega, request yahan dikhegi.</p>
+                    <p className="text-sm font-black text-slate-700 mt-1">No appointments in this filter</p>
+                    <p className="text-xs text-slate-500 font-medium mt-1">When a patient books you from Find Care, the request will appear here.</p>
                   </div>
                 )}
                 <div className="space-y-3">
@@ -261,15 +261,15 @@ export default function DoctorDashboard() {
             <aside className="xl:col-span-4 space-y-4">
               <div className="glass-card rounded-2xl p-5">
                 <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2 mb-1"><span className="material-symbols-outlined text-teal-700">badge</span> My public profile</h2>
-                <p className="text-[11px] font-semibold text-slate-500 mb-4">Ye details patients ko Find Care aur Compare me dikhti hain.</p>
+                <p className="text-[11px] font-semibold text-slate-500 mb-4">These details are shown to patients in Find Care and Compare.</p>
 
                 {profileErr && <ErrorBox message={profileErr} onRetry={loadProfile} />}
                 {profileLoading && <Spinner label="Loading profile…" />}
 
                 {!profileLoading && profile && !profile.linked && (
                   <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs font-semibold text-amber-900 leading-relaxed">
-                    <p className="font-black flex items-center gap-1"><span className="material-symbols-outlined text-[17px]">info</span>Aapka account navigator doctor directory se linked nahi hai.</p>
-                    <p className="mt-1">Demo ke liye <b>doctor@test.com</b> se login karein — wo Dr. Rajesh Sharma (CHC Sitapur) se linked hai aur yahan fee/availability edit kar sakte hain.</p>
+                    <p className="font-black flex items-center gap-1"><span className="material-symbols-outlined text-[17px]">info</span>Your account is not linked to the navigator doctor directory.</p>
+                    <p className="mt-1">For the demo, log in with <b>doctor@test.com</b> — it is linked to Dr. Rajesh Sharma (CHC Sitapur) and lets you edit fee and availability here.</p>
                   </div>
                 )}
 
@@ -310,7 +310,7 @@ export default function DoctorDashboard() {
                         </div>
                       </div>
                       <div>
-                        <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Short bio <span className="normal-case tracking-normal font-bold text-slate-400">(patients ko dikhega)</span></label>
+                        <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Short bio <span className="normal-case tracking-normal font-bold text-slate-400">(visible to patients)</span></label>
                         <textarea rows={3} value={form.bio} onChange={(e) => setF('bio', e.target.value)} placeholder="e.g. 12+ years in cataract & retina surgery. Focus on affordable, transparent care." className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 resize-none" />
                       </div>
                       <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 cursor-pointer">
@@ -323,7 +323,7 @@ export default function DoctorDashboard() {
                         {saveBusy ? <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">save</span>}
                         {saveBusy ? 'Saving…' : 'Save public profile'}
                       </button>
-                      <p className="text-[10px] font-semibold text-slate-400 text-center">Fee indicative hai — final amount hospital par confirm hota hai. Override admin audit log me record hota hai.</p>
+                      <p className="text-[10px] font-semibold text-slate-400 text-center">The fee is indicative — the final amount is confirmed at the hospital. Overrides are recorded in the admin audit log.</p>
                     </form>
                   </>
                 )}
@@ -331,7 +331,7 @@ export default function DoctorDashboard() {
 
               <div className="glass-card rounded-2xl p-4 flex items-start gap-3">
                 <span className="material-symbols-outlined text-teal-700 text-[22px]">info</span>
-                <p className="text-[11px] font-semibold text-slate-600 leading-relaxed">Is panel me sirf appointment requests aur public profile management hai. Clinical features (prescriptions, lab orders, referrals, OPD queue) is version se hata diye gaye hain kyunki SehatSaarthi ab <b>Smart Healthcare Navigator &amp; Cost Optimizer</b> hai.</p>
+                <p className="text-[11px] font-semibold text-slate-600 leading-relaxed">This panel is only for appointment requests and public profile management. Clinical features (prescriptions, lab orders, referrals, OPD queue) have been removed from this version because SehatSaarthi is now a <b>Smart Healthcare Navigator &amp; Cost Optimizer</b>.</p>
               </div>
             </aside>
           </div>

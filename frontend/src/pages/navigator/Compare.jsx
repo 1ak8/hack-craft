@@ -163,7 +163,7 @@ export default function Compare() {
         treatmentId: form.treatmentId, hospitalId: row.hospital.id, roomCategory: form.roomCategory,
         age: Number(form.age) || 30, comorbidities: Number(form.comorbidities) || 0, generateFromEstimate: true,
       });
-      setPlanMsg(`${row.hospital.name} ke liye plan ban gaya — My Plans khol rahe hain…`);
+      setPlanMsg(`${row.hospital.name}: plan created — opening My Plans…`);
       setTimeout(() => navigate('/patient/plans', { state: { planId: plan._id } }), 600);
     } catch (e) {
       setErr(e?.response?.data?.message || 'Could not create plan');
@@ -175,7 +175,7 @@ export default function Compare() {
   return (
     <PageShell
       title="Compare Hospitals"
-      subtitle="Ek hi treatment ke liye 2–6 hospitals ko cost, quality, distance aur wait-time par side-by-side compare karein — apni priorities ke hisaab se ranked."
+      subtitle="Compare 2–6 hospitals for the same treatment side by side on cost, quality, distance and wait time — ranked by your priorities."
       icon="compare_arrows"
       actions={<IndicativeBadge />}
     >
@@ -227,7 +227,7 @@ export default function Compare() {
                 <h2 className="font-heading font-black text-base text-slate-900 flex items-center gap-2 mb-1">
                   <span className="material-symbols-outlined text-teal-700">tune</span> 2 · What matters most to you?
                 </h2>
-                <p className="text-[11px] font-semibold text-slate-500 mb-3">Sliders adjust karein — ranking turant uske hisaab se compute hogi.</p>
+                <p className="text-[11px] font-semibold text-slate-500 mb-3">Adjust the sliders — the ranking updates instantly to match your priorities.</p>
                 <div className="space-y-3.5">
                   {WEIGHT_META.map((w) => (
                     <div key={w.key}>
@@ -260,7 +260,7 @@ export default function Compare() {
                 {origin && (
                   <p className="mt-2 text-[11px] font-bold text-teal-800 flex items-center gap-1"><span className="material-symbols-outlined text-[15px]">check_circle</span>Origin set: {origin.label} ({origin.lat.toFixed(2)}, {origin.lng.toFixed(2)}) — distance will be scored.</p>
                 )}
-                {!origin && <p className="mt-2 text-[11px] font-semibold text-slate-500">Origin set nahi hai to distance weight ignore hoga (sabko neutral score milega).</p>}
+                {!origin && <p className="mt-2 text-[11px] font-semibold text-slate-500">No origin set, so the distance weight is ignored (every hospital gets a neutral score).</p>}
                 {geoMsg && <p className="mt-1.5 text-[11px] font-bold text-sky-700">{geoMsg}</p>}
               </div>
             </section>
@@ -446,8 +446,8 @@ export default function Compare() {
             {!loading && !result && (
               <div className="glass-card rounded-2xl p-8 text-center">
                 <span className="material-symbols-outlined text-teal-700 text-[36px]">compare_arrows</span>
-                <h3 className="font-heading font-black text-lg text-slate-900 mt-2">Compare karke smart decision lein</h3>
-                <p className="text-xs text-slate-500 font-medium mt-1 max-w-xl mx-auto">Treatment choose karein, apni priorities set karein, 2–6 hospitals select karein aur Compare dabayein. Har hospital ka cost range, match score, reasons aur trade-offs dikhenge.</p>
+                <h3 className="font-heading font-black text-lg text-slate-900 mt-2">Compare and make a smarter decision</h3>
+                <p className="text-xs text-slate-500 font-medium mt-1 max-w-xl mx-auto">Choose a treatment, set your priorities, select 2–6 hospitals and press Compare. You will see each hospital's cost range, match score, reasons and trade-offs.</p>
               </div>
             )}
           </div>

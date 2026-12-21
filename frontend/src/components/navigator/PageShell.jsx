@@ -9,7 +9,7 @@ export default function PageShell({ children, title, subtitle, icon, actions }) 
     <div className="min-h-screen bg-slate-50">
       <PatientNavbar />
       <main className="pt-[68px]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="w-full px-3 sm:px-5 lg:px-6 py-5 sm:py-6">
           {(title || actions) && (
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
               <div className="flex items-start gap-3">

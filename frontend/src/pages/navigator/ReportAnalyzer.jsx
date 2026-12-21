@@ -12,7 +12,7 @@ const KINDS = [
   { id: 'discharge', label: 'Discharge summary' },
   { id: 'other', label: 'Other' },
 ];
-const LANGS = ['Hinglish', 'Hindi', 'English'];
+const LANGS = ['English', 'Hindi'];
 const SOURCE_LABEL = {
   sample: { label: 'Synthetic sample', cls: 'bg-violet-50 text-violet-700 border-violet-200', icon: 'science' },
   text: { label: 'Pasted text', cls: 'bg-sky-50 text-sky-700 border-sky-200', icon: 'edit_note' },
@@ -27,7 +27,7 @@ export default function ReportAnalyzer() {
 
   const [title, setTitle] = useState('');
   const [kind, setKind] = useState('lab_report');
-  const [language, setLanguage] = useState('Hinglish');
+  const [language, setLanguage] = useState('English');
   const [text, setText] = useState('');
   const [image, setImage] = useState(null); // { name, dataUrl, mimeType, size }
   const [source, setSource] = useState('text'); // sample | text | image
@@ -135,7 +135,7 @@ export default function ReportAnalyzer() {
   return (
     <PageShell
       title="AI Report Analyser"
-      subtitle="Lab report, prescription ya bill ka photo upload karein ya text paste karein — AI simple language me samjhayega, key findings nikalega aur doctor se poochhne wale sawaal degA."
+      subtitle="Upload a photo of a lab report, prescription or bill, or paste the text — AI will explain it in simple language, pull out key findings and give you questions to ask your doctor."
       icon="document_scanner"
       actions={
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-violet-50 text-violet-800 border border-violet-200">
@@ -197,7 +197,7 @@ export default function ReportAnalyzer() {
                   <img src={image.dataUrl} alt="Report preview" className="w-16 h-16 rounded-lg object-cover border border-teal-200 bg-white" />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-black text-slate-900 truncate">{image.name}</p>
-                    <p className="text-[10.5px] font-bold text-teal-700">{(image.size / 1024).toFixed(0)} KB · AI is photo ko padhega</p>
+                    <p className="text-[10.5px] font-bold text-teal-700">{(image.size / 1024).toFixed(0)} KB · AI will read this photo</p>
                   </div>
                   <button type="button" onClick={clearImage} className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 flex items-center justify-center"><span className="material-symbols-outlined text-[18px]">close</span></button>
                 </div>
@@ -221,7 +221,7 @@ export default function ReportAnalyzer() {
                 )}
               </div>
               <textarea rows={5} value={text} onChange={(e) => onTextChange(e.target.value)} placeholder="Paste values from your lab report / prescription / bill here…" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 resize-y" />
-              <p className="mt-1 text-[10px] font-semibold text-slate-400">Tip: photo aur text dono ho to AI dono ko padhkar behtar summary dega.</p>
+              <p className="mt-1 text-[10px] font-semibold text-slate-400">Tip: if you add both a photo and text, AI reads both and gives a better summary.</p>
             </div>
 
             {err && <ErrorBox message={err} />}
@@ -229,7 +229,7 @@ export default function ReportAnalyzer() {
               {busy ? <span className="material-symbols-outlined text-[20px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[20px]">auto_awesome</span>}
               {busy ? (source === 'image' ? 'Reading image & summarising…' : 'Analysing report…') : 'Analyse & simplify report'}
             </button>
-            <p className="text-[10px] font-semibold text-slate-400 text-center leading-relaxed">AI explanation only — no diagnosis, no prescription. Values ko reference range ke hisaab se flag karta hai. Doctor ki salah hamesha zaroori hai.</p>
+            <p className="text-[10px] font-semibold text-slate-400 text-center leading-relaxed">AI explanation only — no diagnosis, no prescription. Values are flagged against the reference range. Always consult a doctor.</p>
           </form>
         </section>
 
@@ -238,20 +238,20 @@ export default function ReportAnalyzer() {
           <div ref={resultRef} className="scroll-mt-24">
             {busy && (
               <div className="glass-card rounded-2xl p-8">
-                <Spinner label={source === 'image' ? 'Report padhi ja rahi hai, simple bhasha mein samjha rahe hain…' : 'Report simplify ki ja rahi hai…'} />
-                <p className="text-center text-[11px] font-semibold text-slate-400 -mt-4">Report padhne mein 10–20 second lag sakte hain. Please wait…</p>
+                <Spinner label={source === 'image' ? 'Reading the report and explaining it in simple language…' : 'Simplifying the report…'} />
+                <p className="text-center text-[11px] font-semibold text-slate-400 -mt-4">Reading a report can take 10–20 seconds. Please wait…</p>
               </div>
             )}
             {!busy && !result && (
               <div className="glass-card rounded-2xl p-8 text-center">
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-violet-50 border border-violet-200 flex items-center justify-center"><span className="material-symbols-outlined text-violet-700 text-[30px]">document_scanner</span></div>
-                <h3 className="font-heading font-black text-lg text-slate-900 mt-3">Report ka photo ya text daalein</h3>
-                <p className="text-xs text-slate-500 font-medium mt-1 max-w-lg mx-auto">AI aapko simple language me batayega ki report me kya likha hai, kaunsi values normal range se bahar hain, kya risk flags hain aur doctor se kya poochna chahiye.</p>
+                <h3 className="font-heading font-black text-lg text-slate-900 mt-3">Add a photo or text of your report</h3>
+                <p className="text-xs text-slate-500 font-medium mt-1 max-w-lg mx-auto">AI will tell you in simple language what the report says, which values are outside the normal range, what the risk flags are and what to ask your doctor.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4 text-left">
                   {[
-                    { i: 'image', t: 'Photo se padhein', d: 'Report ki photo upload karein, AI text padhkar samjhata hai' },
-                    { i: 'translate', t: 'Simple summary', d: 'Hinglish / Hindi / English me' },
-                    { i: 'quiz', t: 'Doctor questions', d: 'Consultation ke liye ready' },
+                    { i: 'image', t: 'Read from a photo', d: 'Upload a photo of the report; AI reads the text and explains it' },
+                    { i: 'translate', t: 'Simple summary', d: 'In English or Hindi' },
+                    { i: 'quiz', t: 'Doctor questions', d: 'Stay ready for your consultation' },
                   ].map((x) => (
                     <div key={x.t} className="rounded-xl border border-slate-200 bg-white p-3">
                       <span className="material-symbols-outlined text-teal-700 text-[20px]">{x.i}</span>
@@ -278,7 +278,7 @@ export default function ReportAnalyzer() {
             </div>
             {histErr && <ErrorBox message={histErr} onRetry={loadHistory} />}
             {histLoading && <Spinner label="Loading history…" />}
-            {!histLoading && history.length === 0 && <p className="text-xs font-semibold text-slate-500 py-3 text-center">Abhi tak koi document analyse nahi kiya. Upar se sample ya apna report try karein.</p>}
+            {!histLoading && history.length === 0 && <p className="text-xs font-semibold text-slate-500 py-3 text-center">No document analysed yet. Try a sample above or add your own report.</p>}
             <div className="space-y-2">
               {history.map((d) => {
                 const src = SOURCE_LABEL[d.source] || SOURCE_LABEL.text;
@@ -343,7 +343,7 @@ function ResultCard({ doc, showExtracted, onToggleExtracted }) {
 
         {/* Key findings */}
         <div>
-          <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 mb-2">Key findings <span className="text-slate-400 normal-case tracking-normal font-bold">· status reference range ke hisaab se</span></p>
+          <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 mb-2">Key findings <span className="text-slate-400 normal-case tracking-normal font-bold">· status against the reference range</span></p>
           {s.keyFindings?.length > 0 ? (
             <div className="overflow-x-auto rounded-xl border border-slate-200">
               <table className="w-full text-left">
@@ -359,7 +359,7 @@ function ResultCard({ doc, showExtracted, onToggleExtracted }) {
                 </tbody>
               </table>
             </div>
-          ) : <p className="text-xs font-semibold text-slate-500">Is document me koi structured finding nahi mili.</p>}
+          ) : <p className="text-xs font-semibold text-slate-500">No structured findings found in this document.</p>}
         </div>
 
         {/* Questions */}
@@ -381,7 +381,7 @@ function ResultCard({ doc, showExtracted, onToggleExtracted }) {
           <div>
             <button onClick={onToggleExtracted} className="text-[11px] font-black text-teal-700 hover:underline flex items-center gap-1">
               <span className="material-symbols-outlined text-[17px]">{showExtracted ? 'expand_less' : 'expand_more'}</span>
-              {showExtracted ? 'Hide' : 'Show'} extracted text {doc.source === 'image' ? '(photo se nikala gaya text)' : ''}
+              {showExtracted ? 'Hide' : 'Show'} extracted text {doc.source === 'image' ? '(text pulled from the photo)' : ''}
             </button>
             {showExtracted && (
               <pre className="mt-2 rounded-xl bg-slate-900 text-slate-100 p-3.5 text-[11px] font-mono whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto">{doc.extractedText}</pre>
@@ -389,7 +389,7 @@ function ResultCard({ doc, showExtracted, onToggleExtracted }) {
           </div>
         )}
 
-        <p className="text-[10px] font-semibold text-slate-400 leading-relaxed border-t border-slate-100 pt-3">Ye AI-generated explanation hai — koi diagnosis ya ilaaj ki salah nahi. Findings sirf report me printed reference range ke against hain; lab ki apni range alag ho sakti hai. Apne doctor ko report zaroor dikhayein.</p>
+        <p className="text-[10px] font-semibold text-slate-400 leading-relaxed border-t border-slate-100 pt-3">This is an AI-generated explanation — not a diagnosis or treatment advice. Findings are compared only against the reference range printed on the report; your lab may use a different range. Be sure to show the report to your doctor.</p>
       </div>
     </div>
   );

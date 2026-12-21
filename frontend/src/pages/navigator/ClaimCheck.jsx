@@ -8,7 +8,7 @@ const SAMPLES = [
     id: 'scam-ad',
     label: 'Suspicious ad (scam)',
     icon: 'campaign',
-    text: 'MIRACLE CURE ALERT! Baba Ji ka 100% guaranteed cure for all diseases — diabetes, cancer, thyroid sab bimariyon ka ilaaj only ₹999! No surgery needed, bina operation sirf 7 din me permanent cure. Limited seats, sirf aaj book karo, advance payment karein. Cash only, no bill. Warna der se ilaaj khatam!',
+    text: 'MIRACLE CURE ALERT! Baba Ji has a 100% guaranteed cure for all diseases — diabetes, cancer, thyroid, every illness for only ₹999! No surgery needed, just 7 days for a permanent cure. Limited seats, book today only, pay in advance. Cash only, no bill. Or the disease gets worse!',
   },
   {
     id: 'genuine-bill',
@@ -60,7 +60,7 @@ export default function ClaimCheck() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (text.trim().length < 10) { setErr('Kam se kam 10 characters ka claim, message, advice ya bill text paste karein.'); return; }
+    if (text.trim().length < 10) { setErr('Please paste at least 10 characters of claim, message, advice or bill text.'); return; }
     setBusy(true); setErr(''); setResult(null);
     try {
       const data = await verifyClaim(text.trim());
@@ -81,7 +81,7 @@ export default function ClaimCheck() {
   return (
     <PageShell
       title="Claim & Bill Check"
-      subtitle="Koi bhi health claim, WhatsApp forward, advertisement ya hospital bill paste karein — AI aur rules red flags dhoondh kar reliability batayenge."
+      subtitle="Paste any health claim, WhatsApp forward, advertisement or hospital bill — AI and rules will find red flags and tell you how reliable it is."
       icon="fact_check"
       actions={
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-800 border border-rose-200">
@@ -108,7 +108,7 @@ export default function ClaimCheck() {
             </div>
             <div>
               <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Paste claim / message / bill text</label>
-              <textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. WhatsApp message, clinic advertisement, medical advice, ya hospital bill ka text…" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 resize-y" />
+              <textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. a WhatsApp message, clinic advertisement, medical advice, or hospital bill text…" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 resize-y" />
               <div className="flex justify-between mt-1 text-[10px] font-semibold text-slate-400"><span>{text.trim().length} characters</span>{text && <button type="button" onClick={() => { setText(''); setResult(null); setErr(''); }} className="font-black text-slate-500 hover:text-rose-600">Clear</button>}</div>
             </div>
             {err && <ErrorBox message={err} />}
@@ -116,7 +116,7 @@ export default function ClaimCheck() {
               {busy ? <span className="material-symbols-outlined text-[20px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[20px]">fact_check</span>}
               {busy ? 'Checking reliability…' : 'Check reliability'}
             </button>
-            <p className="text-[10px] font-semibold text-slate-400 text-center leading-relaxed">AI + red-flag rules se check kiya jaata hai. Ye legal ya medical verification nahi hai.</p>
+            <p className="text-[10px] font-semibold text-slate-400 text-center leading-relaxed">Checked with AI plus red-flag rules. This is not legal or medical verification.</p>
           </form>
         </section>
 
@@ -126,8 +126,8 @@ export default function ClaimCheck() {
           {!busy && !result && (
             <div className="glass-card rounded-2xl p-8 text-center">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center"><span className="material-symbols-outlined text-rose-600 text-[30px]">gpp_maybe</span></div>
-              <h3 className="font-heading font-black text-lg text-slate-900 mt-3">Health info par bharosa karne se pehle check karein</h3>
-              <p className="text-xs text-slate-500 font-medium mt-1 max-w-lg mx-auto">SehatSaarthi in red flags ko pakadta hai: 100% cure / guaranteed ilaaj, miracle or instant cure, sirf aaj / advance payment pressure, unregistered practitioner, suspiciously low price, no bill / cash only, all-disease wonder drugs, aur fear appeals.</p>
+              <h3 className="font-heading font-black text-lg text-slate-900 mt-3">Check before you trust any health information</h3>
+              <p className="text-xs text-slate-500 font-medium mt-1 max-w-lg mx-auto">SehatSaarthi catches these red flags: 100% cure / guaranteed cure, miracle or instant cure, today-only / advance payment pressure, unregistered practitioner, suspiciously low price, no bill / cash only, all-disease wonder drugs, and fear appeals.</p>
               <div className="flex flex-wrap justify-center gap-1.5 mt-4">
                 {['Guaranteed cure', 'Miracle cure', 'Pressure tactic', 'Unregistered practitioner', 'Too-good price', 'No documentation', 'Wonder drug', 'Fear appeal'].map((t) => <span key={t} className="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[10.5px] font-bold text-slate-600">{t}</span>)}
               </div>
@@ -157,7 +157,7 @@ export default function ClaimCheck() {
                   {result.flags.length === 0 ? (
                     <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-bold text-emerald-900 flex items-start gap-2">
                       <span className="material-symbols-outlined text-[18px] text-emerald-600">check_circle</span>
-                      <span>Koi obvious red flag nahi mila. Lekin ye proof nahi hai ki information genuine hai — hamesha qualified doctor se verify karein aur bill / prescription / registration number zaroor maangein.</span>
+                      <span>No obvious red flag found. But this is not proof that the information is genuine — always verify with a qualified doctor and ask for the bill / prescription / registration number.</span>
                     </div>
                   ) : (
                     <div className="space-y-2.5">
@@ -189,7 +189,7 @@ export default function ClaimCheck() {
 
                 <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[11px] font-semibold text-amber-900 leading-relaxed flex items-start gap-2">
                   <span className="material-symbols-outlined text-[18px] text-amber-600 shrink-0">info</span>
-                  <span>Important: red flags ka na milna genuine hone ka proof nahi hai, aur flag milna legal fraud ka faisla nahi hai. Paisa dene se pehle hospital ki registration, doctor ki degree aur itemised bill zaroor check karein. Shaq ho to 104 / 1915 par report karein.</span>
+                  <span>Important: not finding red flags is not proof that something is genuine, and finding a flag is not a ruling of legal fraud. Before paying money, always check the hospital's registration, the doctor's degree and the itemised bill. If you suspect something, report it on 104 / 1915.</span>
                 </div>
               </div>
             </div>

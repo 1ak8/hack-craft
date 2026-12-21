@@ -223,7 +223,7 @@ export default function FindCare() {
   };
 
   const loadOsm = async () => {
-    if (!origin) { setGeoMsg('Pehle "Use my location" dabayein, phir OpenStreetMap se nearby facilities load hongi.'); return; }
+    if (!origin) { setGeoMsg('First tap "Use my location", then nearby facilities will load from OpenStreetMap.'); return; }
     setOsmOpen(true); setOsmLoading(true); setOsmErr(''); setOsmData(null);
     try {
       const data = await getNearbyOsm({ lat: origin.lat, lng: origin.lng, radius: 5000 });
@@ -281,7 +281,7 @@ export default function FindCare() {
   return (
     <PageShell
       title="Find Care"
-      subtitle="Hospitals, clinics aur doctors dhoondhein — map par, filters ke saath. Real nearby facilities OpenStreetMap se bhi dekhein."
+      subtitle="Find hospitals, clinics and doctors — on the map, with filters. Also see real nearby facilities from OpenStreetMap."
       icon="local_hospital"
       actions={
         <>
@@ -477,7 +477,7 @@ export default function FindCare() {
               <span className="material-symbols-outlined text-violet-700 text-[22px]">travel_explore</span>
               <div>
                 <p className="text-xs font-black text-slate-800">Real facilities near you — live from OpenStreetMap</p>
-                <p className="text-[11px] font-semibold text-slate-500 mt-0.5">Synthetic dataset ke alawa, "Use my location" ke baad "Nearby (OpenStreetMap)" dabayein — aapke aas-paas ke real hospitals, clinics aur pharmacies map par dikhenge.</p>
+                <p className="text-[11px] font-semibold text-slate-500 mt-0.5">Beyond the sample dataset, tap "Use my location" and then "Nearby (OpenStreetMap)" — real hospitals, clinics and pharmacies around you will appear on the map.</p>
               </div>
             </div>
           )}
@@ -614,7 +614,7 @@ export default function FindCare() {
                   <span className="material-symbols-outlined text-emerald-600 text-[36px]">check_circle</span>
                 </div>
                 <h4 className="font-heading font-black text-xl text-slate-900 mt-3">Appointment request sent</h4>
-                <p className="text-xs font-semibold text-slate-500 mt-1">Doctor will confirm your slot. Token number and status Home page par dikhenge.</p>
+                <p className="text-xs font-semibold text-slate-500 mt-1">The doctor will confirm your slot. Your token number and status will appear on the Home page.</p>
                 <div className="mt-4 rounded-2xl bg-slate-50 border border-slate-200 p-4 text-left space-y-1.5 text-xs font-bold text-slate-700">
                   <p className="flex justify-between"><span className="text-slate-500">Doctor</span><span>{bookingDone.doctorName}</span></p>
                   <p className="flex justify-between"><span className="text-slate-500">Hospital</span><span className="text-right">{bookingDone.hospitalName}</span></p>

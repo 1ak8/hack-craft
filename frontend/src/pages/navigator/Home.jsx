@@ -10,7 +10,7 @@ const MODULES = [
   { to: '/patient/find-care', icon: 'local_hospital', title: 'Find Care', desc: 'Map-based hospital & doctor discovery with smart filters.', tint: 'from-indigo-600 to-blue-500' },
   { to: '/patient/compare', icon: 'compare_arrows', title: 'Compare Hospitals', desc: 'Side-by-side costs, ranking & reasons for the recommendation.', tint: 'from-violet-600 to-fuchsia-500' },
   { to: '/patient/plans', icon: 'event_note', title: 'My Healthcare Plans', desc: 'Budget, expenses, reminders & AI care journey planner.', tint: 'from-amber-500 to-orange-500' },
-  { to: '/patient/reports', icon: 'lab_profile', title: 'Report Analyzer', desc: 'Report ka photo ya text dein — simple summary aur doctor ke liye sawaal.', tint: 'from-emerald-600 to-teal-500' },
+  { to: '/patient/reports', icon: 'lab_profile', title: 'Report Analyzer', desc: 'Upload a photo or paste report text — get a simple summary and questions for your doctor.', tint: 'from-emerald-600 to-teal-500' },
   { to: '/patient/claim-check', icon: 'fact_check', title: 'Claim / Bill Check', desc: 'Detect misleading health claims, ads & suspicious bills.', tint: 'from-rose-600 to-pink-500' },
   { to: '/patient/emergency', icon: 'emergency', title: 'Emergency Care', desc: 'Nearest 24×7 emergency hospitals, one-tap call & directions.', tint: 'from-red-600 to-rose-500' },
 ];
@@ -59,10 +59,10 @@ export default function Home() {
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" /> Smart Healthcare Navigator
             </span>
             <h1 className="font-heading font-black text-2xl sm:text-4xl mt-3 leading-tight">
-              Namaste, {user?.name?.split(' ')[0] || 'there'} 👋
+              Hello, {user?.name?.split(' ')[0] || 'there'} 👋
             </h1>
             <p className="text-teal-50/90 text-sm sm:text-base font-medium mt-2 max-w-2xl">
-              Sahi hospital dhoondho, ilaaj ka kharcha pehle se samjho, aur apna treatment plan budget ke saath track karo — sab ek jagah.
+              Find the right hospital, understand treatment costs upfront, and track your treatment plan against your budget — all in one place.
             </p>
             <div className="flex flex-wrap gap-2 mt-5">
               <Link to="/patient/assistant" className="px-4 py-2.5 rounded-xl bg-white text-teal-800 text-xs font-black flex items-center gap-1.5 hover:bg-teal-50 transition-all shadow-sm">

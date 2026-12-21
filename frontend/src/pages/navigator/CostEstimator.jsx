@@ -108,7 +108,7 @@ export default function CostEstimator() {
   return (
     <PageShell
       title="Intelligent Cost Estimator"
-      subtitle="Consultation, tests, procedure, room, medicines aur follow-up ka itemised estimate — range, confidence aur data source ke saath."
+      subtitle="An itemised estimate for consultation, tests, procedure, room, medicines and follow-up — with a range, confidence and data source."
       icon="calculate"
       actions={<IndicativeBadge />}
     >
@@ -214,8 +214,8 @@ export default function CostEstimator() {
                 <div className="w-16 h-16 mx-auto rounded-3xl bg-teal-50 border border-teal-200 flex items-center justify-center">
                   <span className="material-symbols-outlined text-teal-700 text-[34px]">receipt_long</span>
                 </div>
-                <h3 className="font-heading font-black text-xl text-slate-900 mt-4">Apne ilaaj ka kharcha pehle se jaanein</h3>
-                <p className="text-sm text-slate-500 font-medium mt-1.5 max-w-lg mx-auto">Left side me treatment, city, hospital category aur room choose karke <b>Estimate Cost</b> dabayein. Aapko itemised breakdown, cost range, confidence aur data source milega.</p>
+                <h3 className="font-heading font-black text-xl text-slate-900 mt-4">Know your treatment cost upfront</h3>
+                <p className="text-sm text-slate-500 font-medium mt-1.5 max-w-lg mx-auto">Choose a treatment, city, hospital category and room on the left, then press <b>Estimate Cost</b>. You will get an itemised breakdown, cost range, confidence and data source.</p>
                 <div className="grid sm:grid-cols-3 gap-3 max-w-2xl mx-auto mt-6 text-left">
                   {[
                     { icon: 'list_alt', t: 'Itemised breakdown', d: 'Consultation, tests, procedure, room, medicines, follow-ups' },

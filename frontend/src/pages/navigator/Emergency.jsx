@@ -57,12 +57,12 @@ export default function Emergency() {
       (pos) => {
         const o = { lat: Number(pos.coords.latitude.toFixed(5)), lng: Number(pos.coords.longitude.toFixed(5)) };
         setOrigin(o); setCityId(''); setGeoBusy(false);
-        setGeoMsg('Live location detected — nearest 24×7 emergency facilities dikha rahe hain.');
+        setGeoMsg('Live location detected — showing the nearest 24×7 emergency facilities.');
         load({ lat: o.lat, lng: o.lng, limit: 10 });
       },
       (e) => {
         setGeoBusy(false);
-        setGeoMsg(e.code === 1 ? 'Location permission denied. Aap niche se apna city choose kar sakte hain.' : 'Location detect nahi ho paayi. Please pick a city instead.');
+        setGeoMsg(e.code === 1 ? 'Location permission denied. You can pick your city below.' : 'Could not detect your location. Please pick a city instead.');
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
@@ -83,7 +83,7 @@ export default function Emergency() {
   return (
     <PageShell
       title="Emergency Help"
-      subtitle="Medical emergency me turant madad paayein — 24×7 emergency facilities, nearest hospital, ambulance number aur helplines, ek tap par call."
+      subtitle="Get help fast in a medical emergency — 24×7 emergency facilities, the nearest hospital, ambulance numbers and helplines, one tap to call."
       icon="emergency"
       actions={
         <a href="tel:108" className="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-black hover:bg-rose-700 flex items-center gap-2 shadow-md shadow-rose-600/25 animate-pulse">
@@ -100,7 +100,7 @@ export default function Emergency() {
           <div className="flex-1">
             <p className="text-[10px] font-black uppercase tracking-widest text-rose-100">Life-threatening situation? Call now</p>
             <h2 className="font-heading font-black text-2xl sm:text-3xl leading-tight mt-0.5">Ambulance <span className="font-brand">108</span> · All-in-one Emergency <span className="font-brand">112</span></h2>
-            <p className="text-rose-50/90 text-xs font-semibold mt-1">Saans lene me dikkat, seene me dard, behoshi, bahut zyada bleeding, stroke ke lakshan ya accident — turant call karein aur patient ko hilaayein mat (agar spine injury ho sakti hai).</p>
+            <p className="text-rose-50/90 text-xs font-semibold mt-1">Trouble breathing, chest pain, fainting, heavy bleeding, stroke symptoms or an accident — call right away and do not move the patient (in case of a possible spine injury).</p>
           </div>
           <div className="flex sm:flex-col gap-2 shrink-0">
             <a href="tel:108" className="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-white text-rose-700 text-sm font-black text-center hover:bg-rose-50 flex items-center justify-center gap-1.5"><span className="material-symbols-outlined text-[19px]">call</span>108</a>
@@ -136,7 +136,7 @@ export default function Emergency() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
           <div>
             <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2"><span className="material-symbols-outlined text-teal-700">local_hospital</span> Nearest 24×7 emergency facilities</h2>
-            <p className="text-[11px] font-semibold text-slate-500 mt-0.5">Distance, beds, ICU aur services ke saath — call ya directions ek tap par. Synthetic reference dataset.</p>
+            <p className="text-[11px] font-semibold text-slate-500 mt-0.5">Distance, beds, ICU and services — call or get directions in one tap. Synthetic reference dataset.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <select value={cityId} onChange={(e) => onCityChange(e.target.value)} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
@@ -200,7 +200,7 @@ export default function Emergency() {
               <div className="glass-card rounded-2xl p-8 text-center md:col-span-2 xl:col-span-3">
                 <span className="material-symbols-outlined text-slate-400 text-[38px]">local_hospital</span>
                 <p className="text-sm font-black text-slate-700 mt-1">No emergency facility found for this selection</p>
-                <p className="text-xs text-slate-500 font-medium mt-1">Try "All cities" ya apna live location use karein. Emergency me turant 108 dial karein.</p>
+                <p className="text-xs text-slate-500 font-medium mt-1">Try "All cities" or use your live location. In an emergency, dial 108 right away.</p>
               </div>
             )}
           </div>
@@ -209,7 +209,7 @@ export default function Emergency() {
 
       <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[11px] font-semibold text-amber-900 leading-relaxed flex items-start gap-2">
         <span className="material-symbols-outlined text-[18px] text-amber-600 shrink-0">warning</span>
-        <span>Ye page sirf navigation help ke liye hai. Emergency me pehle 108 / 112 call karein — facility ki bed availability phone par confirm karein. Synthetic dataset me distances aapke live location se calculate hote hain (straight-line), real road distance nahi.</span>
+        <span>This page is for navigation help only. In an emergency, call 108 / 112 first — confirm bed availability with the facility by phone. Distances in this synthetic dataset are calculated from your live location (straight-line), not real road distance.</span>
       </div>
 
       {/* Detail modal */}
@@ -239,7 +239,7 @@ export default function Emergency() {
                 <a href={`tel:${sel.phone}`} className="h-11 rounded-xl bg-rose-600 text-white text-xs font-black hover:bg-rose-700 flex items-center justify-center gap-1.5"><span className="material-symbols-outlined text-[18px]">call</span>Call facility</a>
                 <a href={`https://www.google.com/maps/dir/?api=1&destination=${sel.lat},${sel.lng}`} target="_blank" rel="noreferrer" className="h-11 rounded-xl bg-teal-700 text-white text-xs font-black hover:bg-teal-800 flex items-center justify-center gap-1.5"><span className="material-symbols-outlined text-[18px]">directions</span>Get directions</a>
               </div>
-              <p className="text-[10px] font-semibold text-slate-400">Timings: {sel.timings} · Accreditation: {sel.accreditation || '—'} · Services synthetic dataset se hain — call karke confirm karein.</p>
+              <p className="text-[10px] font-semibold text-slate-400">Timings: {sel.timings} · Accreditation: {sel.accreditation || '—'} · Services come from a synthetic dataset — please call to confirm.</p>
             </div>
           </div>
         </div>

@@ -6,14 +6,14 @@ import { URGENCY } from '../../components/navigator/ui';
 
 const WELCOME = {
   role: 'assistant',
-  content: 'Namaste! Main SehatSaarthi AI hoon — aapka healthcare navigator. Symptoms batao, kaunse specialist se milna chahiye bataunga. Ya poochho: kisi ilaaj ka kharcha, hospital kaise dhoondhein, ya plan kaise banayein.\n\nMain diagnosis nahi karta — sirf sahi disha aur agla kadam batata hoon.',
+  content: 'Hello! I am SehatSaarthi AI — your healthcare navigator. Tell me your symptoms and I will suggest which specialist to see. You can also ask: the cost of a treatment, how to find a hospital, or how to make a plan.\n\nI do not diagnose — I only point you in the right direction and suggest the next step.',
 };
 
 const QUICK = [
-  { text: 'Seene me dard aur dhakdhak ho rahi hai', icon: 'favorite' },
-  { text: 'Ghutne me dard hai, operation ka kharcha kitna aayega?', icon: 'calculate' },
-  { text: 'Mujhe achhe cardiologist ke paas jaana hai, kaise dhoondhun?', icon: 'local_hospital' },
-  { text: 'Ayushman Bharat scheme me kaunse hospital cover hote hain?', icon: 'health_and_safety' },
+  { text: 'I have chest pain and palpitations', icon: 'favorite' },
+  { text: 'My knee hurts — how much will the operation cost?', icon: 'calculate' },
+  { text: 'I need a good cardiologist, how do I find one?', icon: 'local_hospital' },
+  { text: 'Which hospitals are covered under the Ayushman Bharat scheme?', icon: 'health_and_safety' },
 ];
 
 const HISTORY_TO_PASS = 8;
@@ -49,7 +49,7 @@ export default function Assistant() {
     setChatLoading(true);
     try {
       const res = await askChatbot(q, history);
-      const reply = res.reply || res.message || 'Sorry, koi jawab nahi mila.';
+      const reply = res.reply || res.message || 'Sorry, no answer was received.';
       setMessages([...next, { role: 'assistant', content: reply }]);
     } catch (e) {
       setChatErr(e?.response?.data?.message || 'AI assistant is temporarily busy. Please try again.');
@@ -60,10 +60,10 @@ export default function Assistant() {
 
   const runTriage = async (text) => {
     const s = (text ?? symptom).trim();
-    if (s.length < 3) { setTriErr('Please apne lakshan kam se kam 3 akshar me likhein.'); return; }
+    if (s.length < 3) { setTriErr('Please describe your symptoms in at least 3 characters.'); return; }
     setTriErr(''); setTriLoading(true); setTriage(null);
     try {
-      const data = await triageSymptoms({ message: s, language: 'Hinglish', age: age || undefined, gender: gender || undefined });
+      const data = await triageSymptoms({ message: s, language: 'English', age: age || undefined, gender: gender || undefined });
       setTriage(data);
     } catch (e) {
       setTriErr(e?.response?.data?.message || 'Guidance is temporarily unavailable. Please try again.');
@@ -77,7 +77,7 @@ export default function Assistant() {
   return (
     <PageShell
       title="AI Health Assistant"
-      subtitle="Symptom se specialist tak — general guidance, urgency aur agle kadam. Yeh diagnosis nahi hai."
+      subtitle="From symptom to specialist — general guidance, urgency and next steps. This is not a diagnosis."
       icon="smart_toy"
     >
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
@@ -111,7 +111,7 @@ export default function Assistant() {
             {chatLoading && (
               <div className="flex justify-start">
                 <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-md px-4 py-2.5 flex items-center gap-2 text-xs font-bold text-slate-500">
-                  <span className="material-symbols-outlined text-teal-600 text-[18px] animate-spin">progress_activity</span> Soch raha hoon…
+                  <span className="material-symbols-outlined text-teal-600 text-[18px] animate-spin">progress_activity</span> Thinking…
                 </div>
               </div>
             )}
@@ -130,7 +130,7 @@ export default function Assistant() {
           )}
 
           <form onSubmit={(e) => { e.preventDefault(); sendChat(); }} className="p-3.5 bg-white/70 border-t border-slate-200/80 flex items-center gap-2">
-            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Apna sawaal ya symptom likhein…" className="flex-1 h-11 px-4 rounded-xl border border-slate-200 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-400" />
+            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type your question or symptom…" className="flex-1 h-11 px-4 rounded-xl border border-slate-200 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-400" />
             <button type="submit" disabled={chatLoading || !input.trim()} className="h-11 px-4 rounded-xl bg-gradient-to-r from-teal-700 to-teal-600 text-white text-xs font-black flex items-center gap-1.5 disabled:opacity-50 hover:shadow-md transition-all">
               <span className="material-symbols-outlined text-[19px]">send</span> Send
             </button>
@@ -143,9 +143,9 @@ export default function Assistant() {
             <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2">
               <span className="material-symbols-outlined text-teal-700">stethoscope</span> Specialist Guidance
             </h2>
-            <p className="text-xs text-slate-500 font-semibold mt-1">Apne lakshan likhein — hum batayenge kaunse specialist se milna chahiye aur kitni jaldi.</p>
+            <p className="text-xs text-slate-500 font-semibold mt-1">Describe your symptoms — we will tell you which specialist to see and how soon.</p>
 
-            <textarea value={symptom} onChange={(e) => setSymptom(e.target.value)} rows={3} placeholder="e.g. 2 din se seene me dard aur dhakdhak ho rahi hai, thoda saans bhi phoolti hai" className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-400 resize-none" />
+            <textarea value={symptom} onChange={(e) => setSymptom(e.target.value)} rows={3} placeholder="e.g. chest pain and palpitations for 2 days, also a little shortness of breath" className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-400 resize-none" />
             <div className="grid grid-cols-2 gap-2 mt-2">
               <input value={age} onChange={(e) => setAge(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))} placeholder="Age (optional)" className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
               <select value={gender} onChange={(e) => setGender(e.target.value)} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40">
@@ -160,7 +160,7 @@ export default function Assistant() {
               {triLoading ? <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[18px]">auto_awesome</span>}
               {triLoading ? 'Analysing symptoms…' : 'Get Specialist Guidance'}
             </button>
-            <p className="mt-2 text-[10px] text-slate-400 font-semibold leading-relaxed">AI general guidance deta hai — yeh diagnosis nahi hai aur doctor ki salah ka replacement nahi hai.</p>
+            <p className="mt-2 text-[10px] text-slate-400 font-semibold leading-relaxed">AI gives general guidance — this is not a diagnosis and is not a replacement for a doctor's advice.</p>
           </div>
 
           {triage && (

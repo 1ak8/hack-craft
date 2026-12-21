@@ -44,7 +44,7 @@ export const getPlan = (id) => api.get(`/plans/${id}`, fresh).then((r) => r.data
 export const createPlan = (body) => api.post('/plans', body).then((r) => r.data.data);
 export const updatePlan = (id, body) => api.patch(`/plans/${id}`, body).then((r) => r.data.data);
 export const deletePlan = (id) => api.delete(`/plans/${id}`).then((r) => r.data);
-export const generateJourney = (id, language = 'Hinglish') => api.post(`/plans/${id}/journey`, { language }, { timeout: 120000 }).then((r) => r.data);
+export const generateJourney = (id, language = 'English') => api.post(`/plans/${id}/journey`, { language }, { timeout: 120000 }).then((r) => r.data);
 
 /* ------------------------------ profile ------------------------------ */
 export const getProfile = () => api.get('/profile', fresh).then((r) => r.data.data);

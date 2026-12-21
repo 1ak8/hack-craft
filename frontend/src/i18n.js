@@ -54,7 +54,7 @@ const sharedEn = {
   "everyCitizen": "Every Citizen.",
   "authDesc": "Know treatment costs upfront, compare nearby hospitals on cost & quality, understand reports in simple language and catch bill/claim fraud — with AI, within your budget.",
   "liveClinics": "Smart Navigator Active",
-  "abdmIntegrated": "Sasta • Accha • Paas",
+  "abdmIntegrated": "Affordable • Trusted • Nearby",
   "languagesSupported": "AI Cost Estimates",
   "lowNetworkReady": "Compare Hospitals",
   "encrypted": "Privacy-First",

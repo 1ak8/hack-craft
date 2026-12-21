@@ -113,7 +113,7 @@ export default function Plans() {
       setPlan(created);
       await loadList(false);
       setSelectedId(created._id);
-      flash('Healthcare plan created — estimate se items add ho gaye.');
+      flash('Healthcare plan created — items added from the estimate.');
     } catch (e2) {
       setCreateErr(e2?.response?.data?.message || 'Could not create plan');
     } finally { setCreateBusy(false); }
@@ -173,7 +173,7 @@ export default function Plans() {
     if (!plan) return;
     setJourneyBusy(true); setJourneyErr('');
     try {
-      const res = await generateJourney(plan._id, 'Hinglish');
+      const res = await generateJourney(plan._id, 'English');
       setPlan(res.data);
       flash(`AI journey plan ready${res.aiModel ? ` (${res.aiModel})` : ''}`);
     } catch (e) {
@@ -203,7 +203,7 @@ export default function Plans() {
   return (
     <PageShell
       title="My Healthcare Plans"
-      subtitle="Treatment plan banayein, budget vs actual kharcha track karein, reminders set karein aur AI se personalised care journey paayein."
+      subtitle="Create a treatment plan, track budget vs actual spend, set reminders and get a personalised AI care journey."
       icon="event_note"
       actions={
         <>
@@ -237,8 +237,8 @@ export default function Plans() {
             {plans.length === 0 ? (
               <div className="glass-card rounded-2xl p-6 text-center">
                 <span className="material-symbols-outlined text-slate-400 text-[36px]">add_task</span>
-                <p className="text-sm font-black text-slate-700 mt-1">Koi plan nahi hai</p>
-                <p className="text-xs text-slate-500 font-medium mt-1">Naya plan banayein ya Cost Estimator se "Add to Healthcare Plan" dabayein.</p>
+                <p className="text-sm font-black text-slate-700 mt-1">No plans yet</p>
+                <p className="text-xs text-slate-500 font-medium mt-1">Create a new plan or tap "Add to Healthcare Plan" in the Cost Estimator.</p>
                 <button onClick={() => setShowCreate(true)} className="mt-3 px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-black">Create first plan</button>
               </div>
             ) : plans.map((p) => {
@@ -280,7 +280,7 @@ export default function Plans() {
               <div className="glass-card rounded-2xl p-10 text-center">
                 <span className="material-symbols-outlined text-teal-700 text-[38px]">event_note</span>
                 <h3 className="font-heading font-black text-lg text-slate-900 mt-2">Select a plan or create a new one</h3>
-                <p className="text-xs text-slate-500 font-medium mt-1 max-w-md mx-auto">Har plan me estimated items, budget tracking, reminders aur AI journey planner hota hai.</p>
+                <p className="text-xs text-slate-500 font-medium mt-1 max-w-md mx-auto">Every plan includes estimated items, budget tracking, reminders and an AI journey planner.</p>
               </div>
             )}
 
@@ -346,7 +346,7 @@ export default function Plans() {
                             <span><span className={`inline-block w-2 h-2 rounded-full mr-1 ${over ? 'bg-rose-500' : 'bg-teal-600'}`} />Actual {inr(t.actual)} ({pct}%)</span>
                           </div>
                           {over && (
-                            <p className="mt-2 text-[11px] font-black text-rose-700 flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">warning</span>Budget se {inr(t.actual - plan.budget)} zyada kharch ho chuka hai — items review karein.</p>
+                            <p className="mt-2 text-[11px] font-black text-rose-700 flex items-center gap-1"><span className="material-symbols-outlined text-[16px]">warning</span>You are over budget by {inr(t.actual - plan.budget)} — review your items.</p>
                           )}
                           {plan.estimate && (
                             <p className="mt-2 text-[10.5px] font-semibold text-slate-400">Indicative estimate at plan creation: {inr(plan.estimate.low)} – {inr(plan.estimate.high)} (mid {inr(plan.estimate.mid)}, {Math.round((plan.estimate.confidence || 0) * 100)}% confidence). Not a hospital quote.</p>
@@ -368,8 +368,8 @@ export default function Plans() {
                   {(!plan.journey || plan.journey.length === 0) ? (
                     <div className="rounded-2xl border border-dashed border-violet-300 bg-violet-50/50 p-5 text-center mt-3">
                       <span className="material-symbols-outlined text-violet-600 text-[32px]">auto_awesome</span>
-                      <p className="text-sm font-black text-slate-800 mt-1">Personalised step-by-step journey generate karein</p>
-                      <p className="text-xs text-slate-500 font-medium mt-1 max-w-xl mx-auto">AI aapke treatment, hospital, target date aur budget ke hisaab se preparation, tests, admission, discharge, follow-up aur cost tracking ke steps banayega.</p>
+                      <p className="text-sm font-black text-slate-800 mt-1">Generate a personalised step-by-step journey</p>
+                      <p className="text-xs text-slate-500 font-medium mt-1 max-w-xl mx-auto">Based on your treatment, hospital, target date and budget, AI will build steps for preparation, tests, admission, discharge, follow-up and cost tracking.</p>
                       <button onClick={runJourney} disabled={journeyBusy} className="mt-3 px-4 py-2.5 rounded-xl bg-violet-700 text-white text-xs font-black hover:bg-violet-800 disabled:opacity-60 inline-flex items-center gap-1.5">
                         {journeyBusy ? <span className="material-symbols-outlined text-[17px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[17px]">auto_awesome</span>}
                         {journeyBusy ? 'Generating journey…' : 'Generate AI Journey Plan'}
@@ -466,7 +466,7 @@ export default function Plans() {
                 <div className="glass-card rounded-2xl p-5">
                   <h3 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2 mb-3"><span className="material-symbols-outlined text-amber-600">notifications_active</span> Reminders <span className="text-xs font-black text-slate-400">({(plan.reminders || []).filter((r) => !r.done).length} pending)</span></h3>
                   <div className="space-y-2">
-                    {(plan.reminders || []).length === 0 && <p className="text-xs font-semibold text-slate-500">No reminders yet. Tests, hospital visit aur follow-up ke liye reminders add karein.</p>}
+                    {(plan.reminders || []).length === 0 && <p className="text-xs font-semibold text-slate-500">No reminders yet. Add reminders for tests, hospital visits and follow-ups.</p>}
                     {(plan.reminders || []).map((r, idx) => (
                       <div key={r._id || idx} className={`flex items-start gap-2.5 rounded-xl border p-3 ${r.done ? 'border-slate-200 bg-slate-50 opacity-70' : r.overdue ? 'border-rose-200 bg-rose-50' : r.dueSoon ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-white'}`}>
                         <button onClick={() => toggleReminder(idx)} className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${r.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white text-transparent hover:border-teal-500'}`} title={r.done ? 'Mark pending' : 'Mark done'}>
@@ -510,7 +510,7 @@ export default function Plans() {
             <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div>
                 <h3 className="font-heading font-black text-lg text-slate-900">Create healthcare plan</h3>
-                <p className="text-[11px] font-bold text-slate-500">Estimate se items, budget aur reminders automatically ban jayenge.</p>
+                <p className="text-[11px] font-bold text-slate-500">Items, budget and reminders will be created automatically from the estimate.</p>
               </div>
               <button onClick={() => setShowCreate(false)} className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800"><span className="material-symbols-outlined text-[20px]">close</span></button>
             </div>
@@ -576,7 +576,7 @@ export default function Plans() {
                   <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">Notes (optional)</label>
                   <textarea rows={2} value={createForm.notes} onChange={(e) => setCreateForm({ ...createForm, notes: e.target.value })} placeholder="e.g. Second opinion, insurance documents, attendant details…" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 resize-none" />
                 </div>
-                <p className="text-[10px] font-semibold text-slate-400">Items and budget are generated from an indicative estimate (synthetic dataset) — not a hospital quote. Aap baad me items edit kar sakte hain.</p>
+                <p className="text-[10px] font-semibold text-slate-400">Items and budget are generated from an indicative estimate (synthetic dataset) — not a hospital quote. You can edit items later.</p>
                 {createErr && <p className="text-xs font-bold text-rose-700">{createErr}</p>}
                 <div className="flex gap-2 pt-1">
                   <button type="button" onClick={() => setShowCreate(false)} className="flex-1 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-black hover:bg-slate-50">Cancel</button>

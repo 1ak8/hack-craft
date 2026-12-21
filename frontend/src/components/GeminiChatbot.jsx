@@ -3,15 +3,15 @@ import api from '../services/api';
 
 const WELCOME_MSG = {
   role: 'assistant',
-  content: 'Namaste! Main SehatSaarthi AI hoon — aapka Smart Healthcare Navigator & Cost Optimizer. Treatment ka kharcha estimate karna, sasta aur accha hospital dhoondhna, report simplify karna, bill/claim check karna, emergency help aur budget plan — kuch bhi pucho. Main Hinglish, Hindi ya English mein short aur direct jawab doonga.\n\nNote: main diagnosis ya dawai ki salah nahi deta — hamesha qualified doctor se confirm karein. Emergency mein 108 dial karein.'
+  content: 'Hello! I am SehatSaarthi AI — your Smart Healthcare Navigator & Cost Optimizer. I can help you estimate treatment costs, find and compare hospitals, simplify medical reports, check bills and claims, get emergency help and plan your budget. Ask me anything. I give short, direct answers in English or in the language you choose.\n\nNote: I do not provide a diagnosis or medicine advice — always confirm with a qualified doctor. In an emergency, call 108.'
 };
 
 const QUICK_PROMPTS = [
-  { text: 'Cataract operation ka approximate kharcha kitna aayega?', icon: 'payments' },
-  { text: 'Sasta aur accha hospital kaise compare karun?', icon: 'compare_arrows' },
-  { text: 'Mere report ka matlab simple language mein samjhao', icon: 'document_scanner' },
-  { text: 'Hospital bill ya claim fraud kaise check karun?', icon: 'verified_user' },
-  { text: 'Emergency helpline number kya hai?', icon: 'emergency' },
+  { text: 'What is the approximate cost of cataract surgery?', icon: 'payments' },
+  { text: 'How do I compare affordable and good hospitals?', icon: 'compare_arrows' },
+  { text: 'Explain my medical report in simple language', icon: 'document_scanner' },
+  { text: 'How do I check a hospital bill or claim for fraud?', icon: 'verified_user' },
+  { text: 'What is the emergency helpline number?', icon: 'emergency' },
 ];
 
 const GeminiChatbot = () => {
@@ -173,10 +173,10 @@ const GeminiChatbot = () => {
         history
       });
 
-      const reply = res.data?.reply || 'Maaf kijiye, main iska jawab nahi de pa raha.';
+      const reply = res.data?.reply || 'Sorry, I am unable to answer this right now.';
       setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
     } catch (err) {
-      const errMsg = err.response?.data?.message || 'AI service abhi available nahi hai. Baad mein try karein.';
+      const errMsg = err.response?.data?.message || 'The AI service is not available right now. Please try again later.';
       setMessages(prev => [...prev, { role: 'assistant', content: errMsg }]);
     } finally {
       setLoading(false);
@@ -200,7 +200,7 @@ const GeminiChatbot = () => {
             ? 'bg-slate-900 hover:bg-slate-800 rotate-90 text-white'
             : 'bg-gradient-to-tr from-teal-700 via-teal-600 to-emerald-500 hover:scale-105 text-white shadow-teal-700/30 ring-4 ring-teal-500/20'
         }`}
-        title={isOpen ? 'Band karein' : 'SehatSaarthi AI Assistant'}
+        title={isOpen ? 'Close' : 'SehatSaarthi AI Assistant'}
       >
         <span className="material-symbols-outlined text-[28px]">
           {isOpen ? 'close' : 'smart_toy'}
@@ -236,7 +236,7 @@ const GeminiChatbot = () => {
               <button
                 onClick={toggleSpeechLang}
                 className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
-                title={speechLang === 'hi-IN' ? 'Hindi mein bolein' : 'Speak in English'}
+                title={speechLang === 'hi-IN' ? 'Speak in Hindi' : 'Speak in English'}
               >
                 <span className="text-[11px] font-black">{speechLang === 'hi-IN' ? 'HI' : 'EN'}</span>
               </button>
@@ -246,7 +246,7 @@ const GeminiChatbot = () => {
                 className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
                   speakerOn ? 'bg-teal-500/30 text-teal-300 border border-teal-500/40' : 'bg-white/10 text-white/50'
                 }`}
-                title={speakerOn ? 'Aawaz band karein' : 'Aawaz chalu karein'}
+                title={speakerOn ? 'Mute voice' : 'Unmute voice'}
               >
                 <span className="material-symbols-outlined text-[18px]">{speakerOn ? 'volume_up' : 'volume_off'}</span>
               </button>
@@ -279,7 +279,7 @@ const GeminiChatbot = () => {
                         <button
                           onClick={() => speakText(msg.content)}
                           className="text-teal-600 hover:text-teal-800 cursor-pointer flex items-center gap-0.5"
-                          title="Phir se sunein"
+                          title="Listen again"
                         >
                           <span className="material-symbols-outlined text-[13px]">replay</span>
                           <span className="text-[9px] font-bold">Replay</span>
@@ -332,7 +332,7 @@ const GeminiChatbot = () => {
                 </div>
               </div>
               <p className="text-white text-base font-black font-heading">Listening carefully...</p>
-              <p className="text-slate-300 text-xs font-medium">Boliye, sun raha hoon</p>
+              <p className="text-slate-300 text-xs font-medium">Speak now, I am listening</p>
               {input && (
                 <div className="bg-white/10 border border-white/20 px-4 py-2.5 rounded-2xl max-w-[280px]">
                   <p className="text-white text-xs font-bold italic text-center">"{input}"</p>
@@ -358,7 +358,7 @@ const GeminiChatbot = () => {
                       ? 'bg-rose-500 text-white shadow-md shadow-rose-500/30 animate-pulse'
                       : 'bg-slate-100 hover:bg-teal-50 text-slate-600 hover:text-teal-700'
                   }`}
-                  title={isListening ? 'Sunna band karein' : 'Voice Input'}
+                  title={isListening ? 'Stop listening' : 'Voice Input'}
                 >
                   <span className="material-symbols-outlined text-[20px]">{isListening ? 'mic_off' : 'mic'}</span>
                 </button>
@@ -370,7 +370,7 @@ const GeminiChatbot = () => {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder={speechLang === 'hi-IN' ? 'Yahan likhein ya mic dabayein...' : 'Ask question or tap mic...'}
+                  placeholder={speechLang === 'hi-IN' ? 'Type here or tap the mic...' : 'Ask a question or tap the mic...'}
                   rows={1}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-semibold resize-none focus:outline-none focus:bg-white focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 placeholder:text-slate-400"
                   style={{ minHeight: '40px', maxHeight: '80px' }}
@@ -390,7 +390,7 @@ const GeminiChatbot = () => {
               </button>
             </div>
             <p className="text-[10px] text-slate-400 mt-2 text-center font-medium">
-              Cost estimates are indicative only • Emergency mein 108 dial karein
+              Cost estimates are indicative only • In an emergency, dial 108
             </p>
           </div>
         </div>

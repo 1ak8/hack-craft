@@ -148,7 +148,7 @@ const JOURNEY_SYSTEM = `You are SehatSaarthi AI — a healthcare journey planner
 Create a practical, personalised, step-by-step care journey for the given treatment plan.
 Rules:
 - Do NOT give a diagnosis or prescribe specific prescription medicines.
-- Use simple language (same language as the plan's language hint; Hinglish/Hindi is fine).
+- Use simple language: pure English. Only if the plan's language hint explicitly asks for a specific other language, use that language's proper native script. NEVER use Hinglish (Roman-script Hindi mixed with English).
 - Steps must be realistic for the Indian healthcare system: preparation & documents, diagnostics, consultation/admission, procedure/treatment, medicines & discharge, follow-up reviews, insurance/scheme (PM-JAY/Ayushman) & cost tracking.
 - estCost values are indicative INR amounts; their sum should be close to the plan's estimated mid cost (within ±15%).
 - startDay/endDay are day numbers relative to today (0 = today). Target date offset is given in the prompt.
@@ -159,7 +159,7 @@ router.post('/:id/journey', async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, message: 'Invalid plan id' });
   const plan = await HealthPlan.findOne({ _id: req.params.id, user: req.user._id });
   if (!plan) return res.status(404).json({ success: false, message: 'Plan not found' });
-  const { language = 'Hinglish' } = req.body || {};
+  const { language = 'English' } = req.body || {};
 
   const targetOffset = plan.targetDate ? Math.round((new Date(plan.targetDate).getTime() - Date.now()) / (24 * 3600 * 1000)) : 7;
   const plannedTotal = plan.items.reduce((s, i) => s + (Number(i.plannedCost) || 0), 0);

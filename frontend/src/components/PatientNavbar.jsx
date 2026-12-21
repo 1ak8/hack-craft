@@ -5,18 +5,14 @@ import LanguageSelector from './LanguageSelector';
 
 const PRIMARY = [
   { to: '/patient', label: 'Home', icon: 'dashboard', exact: true },
-  { to: '/patient/assistant', label: 'AI Assistant', icon: 'smart_toy' },
   { to: '/patient/estimator', label: 'Cost Estimator', icon: 'calculate' },
   { to: '/patient/find-care', label: 'Find Care', icon: 'local_hospital' },
   { to: '/patient/compare', label: 'Compare', icon: 'compare_arrows' },
   { to: '/patient/plans', label: 'My Plans', icon: 'event_note' },
   { to: '/patient/reports', label: 'Reports', icon: 'lab_profile' },
-];
-
-const SECONDARY = [
-  { to: '/patient/emergency', label: 'Emergency', icon: 'emergency', cls: 'text-rose-700' },
-  { to: '/patient/claim-check', label: 'Claim / Bill Check', icon: 'fact_check', cls: 'text-slate-700' },
-  { to: '/patient/profile', label: 'Health Profile', icon: 'person', cls: 'text-slate-700' },
+  { to: '/patient/claim-check', label: 'Claim Check', icon: 'fact_check' },
+  { to: '/patient/profile', label: 'Health Profile', icon: 'person' },
+  { to: '/patient/emergency', label: 'Emergency', icon: 'emergency', cls: 'text-rose-700 hover:bg-rose-50 hover:text-rose-800' },
 ];
 
 export default function PatientNavbar() {
@@ -24,16 +20,16 @@ export default function PatientNavbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
 
   const isActive = (item) => (item.exact ? location.pathname === item.to : location.pathname.startsWith(item.to));
-  const moreActive = SECONDARY.some((s) => location.pathname.startsWith(s.to));
 
-  const navCls = (active) => `px-3 py-2 font-black text-[12.5px] rounded-xl transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
-    active ? 'bg-gradient-to-r from-teal-700 to-teal-600 text-white shadow-sm shadow-teal-700/25' : 'text-slate-600 hover:text-teal-950 hover:bg-teal-50/80'
+  const navCls = (active, extraCls = '') => `px-3 py-2 font-bold text-sm rounded-xl transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+    active
+      ? 'bg-gradient-to-r from-teal-700 to-teal-600 text-white shadow-sm shadow-teal-700/25'
+      : extraCls || 'text-slate-700 hover:text-teal-950 hover:bg-teal-50/80'
   }`;
 
-  const go = (to) => { setOpen(false); setMoreOpen(false); navigate(to); };
+  const go = (to) => { setOpen(false); navigate(to); };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 w-full">
@@ -52,31 +48,11 @@ export default function PatientNavbar() {
         {/* Desktop nav */}
         <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0 overflow-x-auto scrollbar-hide px-2 ml-2">
           {PRIMARY.map((item) => (
-            <Link key={item.to} to={item.to} className={navCls(isActive(item))}>
-              <span className="material-symbols-outlined text-[17px]">{item.icon}</span>
+            <Link key={item.to} to={item.to} className={navCls(isActive(item), item.cls)}>
+              <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
               <span>{item.label}</span>
             </Link>
           ))}
-          <div className="relative shrink-0">
-            <button onClick={() => setMoreOpen((v) => !v)} className={navCls(moreActive || moreOpen)}>
-              <span className="material-symbols-outlined text-[17px]">apps</span>
-              <span>More</span>
-              <span className="material-symbols-outlined text-[15px]">expand_more</span>
-            </button>
-            {moreOpen && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} />
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl border border-slate-200 shadow-glass p-2 z-50 animate-fadeIn">
-                  {SECONDARY.map((s) => (
-                    <Link key={s.to} to={s.to} onClick={() => setMoreOpen(false)} className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black hover:bg-slate-50 ${location.pathname.startsWith(s.to) ? 'bg-teal-50 text-teal-800' : s.cls}`}>
-                      <span className="material-symbols-outlined text-[18px]">{s.icon}</span>
-                      {s.label}
-                    </Link>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
         </nav>
 
         {/* Right controls */}
@@ -99,8 +75,8 @@ export default function PatientNavbar() {
       {open && (
         <div className="lg:hidden bg-white border-t border-slate-100 shadow-glass max-h-[calc(100vh-68px)] overflow-y-auto animate-fadeIn">
           <div className="p-4 grid grid-cols-2 gap-2">
-            {[...PRIMARY, ...SECONDARY].map((item) => (
-              <button key={item.to} onClick={() => go(item.to)} className={`flex items-center gap-2 px-3 py-3 rounded-xl text-xs font-black text-left border ${isActive(item) ? 'bg-teal-700 text-white border-teal-700' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>
+            {PRIMARY.map((item) => (
+              <button key={item.to} onClick={() => go(item.to)} className={`flex items-center gap-2 px-3 py-3 rounded-xl text-sm font-bold text-left border ${isActive(item) ? 'bg-teal-700 text-white border-teal-700' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>
                 <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
                 {item.label}
               </button>

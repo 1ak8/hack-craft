@@ -56,7 +56,7 @@ const SUMMARY_SYSTEM = `You are SehatSaarthi AI — a medical report explainer f
 You are given a lab report / prescription / discharge summary / bill (text, or an image to OCR first).
 Tasks:
 1. If an image is provided, extract the readable text from the document into "extractedText". If text is provided, copy it into "extractedText".
-2. Explain the report in simple, calm language (same language as the user's language hint; Hinglish/Hindi/English). NO diagnosis, NO prescribing medicines.
+2. Explain the report in simple, calm English. Only if the language hint explicitly asks for a specific other language, use that language's proper native script. NEVER use Hinglish (Roman-script Hindi mixed with English). NO diagnosis, NO prescribing medicines.
 3. List key findings with values and a status: "normal" | "high" | "low" | "borderline" | "unknown" (only judge against reference ranges printed in the report; if not printed, use "unknown").
 4. Give 2-5 questions the patient should ask their doctor.
 5. riskFlags: short plain-language warnings for clearly critical/abnormal values (e.g. very low hemoglobin, very high sugar) — advise showing the report to a doctor soon. If nothing critical, return [].
@@ -77,7 +77,7 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const { title = 'Medical document', kind = 'lab_report', source = 'text', text = '', imageBase64 = '', mimeType = 'image/jpeg', language = 'Hinglish' } = req.body || {};
+    const { title = 'Medical document', kind = 'lab_report', source = 'text', text = '', imageBase64 = '', mimeType = 'image/jpeg', language = 'English' } = req.body || {};
     const hasImage = source === 'image' && imageBase64;
     const cleanText = String(text || '').trim();
     if (!hasImage && cleanText.length < 15) {
@@ -105,7 +105,7 @@ router.post('/', async (req, res) => {
         parsed = {
           title, kind, extractedText: cleanText, language,
           plainSummary: 'AI summariser is temporarily busy. Here is your report text for reference. Please show it to a qualified doctor for interpretation.',
-          keyFindings: [], questionsForDoctor: ['Kya is report ki koi value normal range se bahar hai?', 'Kya mujhe koi extra test karwana chahiye?'], riskFlags: [],
+          keyFindings: [], questionsForDoctor: ['Is any value in this report outside the normal range?', 'Should I get any additional tests done?'], riskFlags: [],
         };
       } else {
         return res.status(502).json({ success: false, message: `AI report reader unavailable: ${e.message}` });

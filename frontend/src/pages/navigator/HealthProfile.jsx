@@ -99,7 +99,7 @@ export default function HealthProfile() {
     try {
       const updated = await saveProfile({ consent: next });
       setProfile(updated);
-      flash(next ? 'Consent diya gaya — personalised features ab active hain.' : 'Consent revoke ho gaya. Aapke data ka use personalised features ke liye band kar diya gaya hai.');
+      flash(next ? 'Consent given — personalised features are now active.' : 'Consent revoked. Your data is no longer used for personalised features.');
       getMyActivity().then((a) => setActivity(a || [])).catch(() => {});
     } catch (e) {
       setErr(e?.response?.data?.message || 'Could not update consent');
@@ -140,7 +140,7 @@ export default function HealthProfile() {
   return (
     <PageShell
       title="Health Profile & Privacy"
-      subtitle="Apni health details consent ke saath save karein, ek click me poora data export karein ya delete karein — privacy aapke control me."
+      subtitle="Save your health details with consent, export or delete all your data in one click — privacy stays in your hands."
       icon="shield_person"
       actions={<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200"><span className="material-symbols-outlined text-[13px]">lock</span> Privacy-first · DPDP-aligned</span>}
     >
@@ -166,7 +166,7 @@ export default function HealthProfile() {
                     <span className={`px-2 py-0.5 rounded-full border text-[10px] font-black uppercase tracking-wider ${consentGiven ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>{consentGiven ? 'Active' : 'Not given'}</span>
                   </h2>
                   <p className="text-xs font-semibold text-slate-600 leading-relaxed mt-1">
-                    SehatSaarthi aapki health details (age, conditions, city) sirf personalised cost estimates, reminders aur AI journey planning ke liye use karta hai. Hum data kisi third party ko sell nahi karte. Consent kabhi bhi revoke kar sakte hain.
+                    SehatSaarthi uses your health details (age, conditions, city) only for personalised cost estimates, reminders and AI journey planning. We never sell your data to third parties. You can revoke consent at any time.
                   </p>
                   {profile?.consent?.givenAt && <p className="text-[10.5px] font-bold text-slate-500 mt-1.5">Given on {fmtDateTime(profile.consent.givenAt)}{profile.consent.version ? ` · Policy ${profile.consent.version}` : ''}</p>}
                   {profile?.consent?.revokedAt && !consentGiven && <p className="text-[10.5px] font-bold text-amber-700">Last revoked on {fmtDateTime(profile.consent.revokedAt)}</p>}
@@ -183,7 +183,7 @@ export default function HealthProfile() {
             <form onSubmit={save} className="glass-card rounded-2xl p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2"><span className="material-symbols-outlined text-teal-700">badge</span> Personal &amp; health details</h2>
-                <span className="text-[10px] font-bold text-slate-400">Optional fields — sirf jitna aap dena chahein</span>
+                <span className="text-[10px] font-bold text-slate-400">Optional fields — only fill in what you want to share</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -243,31 +243,31 @@ export default function HealthProfile() {
                 <button type="button" onClick={() => { setForm({ fullName: profile?.fullName || '', age: profile?.age ?? '', gender: profile?.gender || '', cityId: profile?.cityId || '', bloodGroup: profile?.bloodGroup || '', conditions: listToStr(profile?.conditions), allergies: listToStr(profile?.allergies), medications: listToStr(profile?.medications), emergencyContact: profile?.emergencyContact || '', abhaId: profile?.abhaId || '' }); }} className="px-4 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-black hover:bg-slate-50">Reset</button>
                 {profile?.updatedAt && <span className="text-[10.5px] font-bold text-slate-400 ml-auto">Last saved {fmtDateTime(profile.updatedAt)}</span>}
               </div>
-              <p className="text-[10px] font-semibold text-slate-400 leading-relaxed">Ye details diagnosis ke liye nahi — sirf aapke plans, estimates aur reminders ko personalise karne ke liye hain. AI journey planner aapke conditions, age aur city ko dhyan me rakh sakta hai.</p>
+              <p className="text-[10px] font-semibold text-slate-400 leading-relaxed">These details are not for diagnosis — only to personalise your plans, estimates and reminders. The AI journey planner can take your conditions, age and city into account.</p>
             </form>
 
             {/* Privacy controls */}
             <section className="glass-card rounded-2xl p-5">
               <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2 mb-1"><span className="material-symbols-outlined text-teal-700">privacy_tip</span> Your data, your control</h2>
-              <p className="text-xs font-semibold text-slate-500 mb-4">DPDP-style privacy controls: data export (portability), right to erasure, consent management aur activity log — sab self-service.</p>
+              <p className="text-xs font-semibold text-slate-500 mb-4">DPDP-style privacy controls: data export (portability), right to erasure, consent management and an activity log — all self-service.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4">
                   <div className="flex items-center gap-2"><span className="material-symbols-outlined text-sky-700">download</span><h3 className="text-sm font-black text-slate-900">Export my data</h3></div>
-                  <p className="text-[11px] font-semibold text-slate-600 mt-1 leading-relaxed">Profile, plans, reports, claim checks aur bookings ka poora JSON copy download karein.</p>
+                  <p className="text-[11px] font-semibold text-slate-600 mt-1 leading-relaxed">Download a full JSON copy of your profile, plans, reports, claim checks and bookings.</p>
                   <button onClick={doExport} disabled={busy === 'export'} className="mt-3 px-4 py-2.5 rounded-xl bg-sky-700 text-white text-xs font-black hover:bg-sky-800 disabled:opacity-60 flex items-center gap-1.5">
                     <span className="material-symbols-outlined text-[17px]">{busy === 'export' ? 'progress_activity' : 'download'}</span>{busy === 'export' ? 'Preparing…' : 'Download JSON'}
                   </button>
                 </div>
                 <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-4">
                   <div className="flex items-center gap-2"><span className="material-symbols-outlined text-rose-700">delete_forever</span><h3 className="text-sm font-black text-slate-900">Delete my health data</h3></div>
-                  <p className="text-[11px] font-semibold text-slate-600 mt-1 leading-relaxed">Plans, analysed reports, claim checks, bookings aur profile permanently delete ho jayenge. Login account active rahega.</p>
+                  <p className="text-[11px] font-semibold text-slate-600 mt-1 leading-relaxed">Plans, analysed reports, claim checks, bookings and your profile will be permanently deleted. Your login account stays active.</p>
                   {!showDeleteConfirm ? (
                     <button onClick={() => setShowDeleteConfirm(true)} className="mt-3 px-4 py-2.5 rounded-xl bg-white border border-rose-300 text-rose-700 text-xs font-black hover:bg-rose-50 flex items-center gap-1.5">
                       <span className="material-symbols-outlined text-[17px]">delete_forever</span>Delete my data
                     </button>
                   ) : (
                     <div className="mt-3 rounded-xl bg-white border border-rose-300 p-3">
-                      <p className="text-[11px] font-black text-rose-800">Pakka? Ye action undo nahi ho sakta.</p>
+                      <p className="text-[11px] font-black text-rose-800">Are you sure? This action cannot be undone.</p>
                       <div className="flex gap-2 mt-2">
                         <button onClick={doDelete} disabled={dangerBusy} className="px-3.5 py-2 rounded-lg bg-rose-600 text-white text-[11px] font-black hover:bg-rose-700 disabled:opacity-60 flex items-center gap-1">
                           {dangerBusy ? <span className="material-symbols-outlined text-[15px] animate-spin">progress_activity</span> : <span className="material-symbols-outlined text-[15px]">delete_forever</span>}Yes, delete everything
@@ -279,9 +279,9 @@ export default function HealthProfile() {
                 </div>
               </div>
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] font-semibold text-slate-600">
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start gap-2"><span className="material-symbols-outlined text-teal-700 text-[18px]">encrypted</span><span><b className="text-slate-800">Encrypted transport</b><br />HTTPS + JWT auth; password hash (bcrypt) kabhi expose nahi hota.</span></div>
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start gap-2"><span className="material-symbols-outlined text-teal-700 text-[18px]">visibility_off</span><span><b className="text-slate-800">Minimal data</b><br />Reports aur bills me sirf zaroori text; sample data synthetic hai.</span></div>
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start gap-2"><span className="material-symbols-outlined text-teal-700 text-[18px]">receipt_long</span><span><b className="text-slate-800">Audit trail</b><br />Har consent, export, delete aur profile change log hota hai.</span></div>
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start gap-2"><span className="material-symbols-outlined text-teal-700 text-[18px]">encrypted</span><span><b className="text-slate-800">Encrypted transport</b><br />HTTPS + JWT auth; the password hash (bcrypt) is never exposed.</span></div>
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start gap-2"><span className="material-symbols-outlined text-teal-700 text-[18px]">visibility_off</span><span><b className="text-slate-800">Minimal data</b><br />Reports and bills contain only essential text; sample data is synthetic.</span></div>
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start gap-2"><span className="material-symbols-outlined text-teal-700 text-[18px]">receipt_long</span><span><b className="text-slate-800">Audit trail</b><br />Every consent, export, delete and profile change is logged.</span></div>
               </div>
             </section>
           </div>
@@ -293,8 +293,8 @@ export default function HealthProfile() {
                 <h2 className="font-heading font-black text-lg text-slate-900 flex items-center gap-2"><span className="material-symbols-outlined text-teal-700">history</span> My activity</h2>
                 <button onClick={() => getMyActivity().then((a) => setActivity(a || [])).catch(() => {})} className="text-[11px] font-black text-teal-700 hover:underline flex items-center gap-1"><span className="material-symbols-outlined text-[15px]">refresh</span>Refresh</button>
               </div>
-              <p className="text-[10.5px] font-semibold text-slate-500 mb-3">Aapke account par hui latest privacy-relevant activities (audit log).</p>
-              {activity.length === 0 && <p className="text-xs font-semibold text-slate-500 py-4 text-center">Koi activity record nahi mili.</p>}
+              <p className="text-[10.5px] font-semibold text-slate-500 mb-3">Your latest privacy-relevant activities (audit log).</p>
+              {activity.length === 0 && <p className="text-xs font-semibold text-slate-500 py-4 text-center">No activity recorded yet.</p>}
               <ol className="relative border-l-2 border-slate-200 ml-2 space-y-3 max-h-[620px] overflow-y-auto pr-1">
                 {activity.map((a) => {
                   const m = ACTION_META[a.action] || { icon: 'circle', cls: 'text-slate-600 bg-slate-100 border-slate-200', label: a.action };
