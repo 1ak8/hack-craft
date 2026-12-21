@@ -8,9 +8,26 @@
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin href="https://fonts.gstatic.com" rel="preconnect" />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet" />
     <title>SehatSaarthi - Smart Healthcare Navigator &amp; Cost Optimizer</title>
     <style>
+      /* Prevent raw Material Symbol ligature text (e.g. "shield_person", "lock") from flashing or shifting layout while the icon font downloads */
+      .material-symbols-outlined {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1em;
+        height: 1em;
+        line-height: 1;
+        overflow: hidden;
+        white-space: nowrap;
+        flex-shrink: 0;
+        vertical-align: middle;
+        user-select: none;
+      }
+      html:not(.icons-ready) .material-symbols-outlined {
+        color: transparent !important;
+      }
       /* Google Translate is loaded lazily (only when a language is actually used)
          so it never blocks the first paint of the app. These rules keep its
          banner / toolbar from shifting the layout when it does load. */
@@ -30,9 +47,29 @@
       .skiptranslate { display: none !important; }
       body > .skiptranslate { display: none !important; }
     </style>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var done = false;
+        function ready() { if (!done) { done = true; root.classList.add('icons-ready'); } }
+        if (document.fonts && document.fonts.load) {
+          document.fonts.load('24px "Material Symbols Outlined"').then(ready, ready);
+          document.fonts.ready.then(ready, ready);
+        } else {
+          window.addEventListener('load', ready);
+        }
+        setTimeout(ready, 2500);
+      })();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
+        <img src="/images/logo-transparent.png" alt="SehatSaarthi" style="width:48px;height:48px;border-radius:12px;" />
+        <div style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-0.02em;">SehatSaarthi</div>
+        <div style="font-size:12px;font-weight:600;color:#64748b;">Loading Healthcare Navigator…</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
