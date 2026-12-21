@@ -29,28 +29,37 @@ export default function Auth() {
     }
   }
 
+  function fillDemo(role) {
+    setForm(
+      role === "admin"
+        ? { name: "", email: "admin@medsaarthi.in", password: "admin123" }
+        : { name: "", email: "riya@demo.in", password: "demo123" }
+    );
+    setError("");
+  }
+
   return (
     <main className="auth">
       <div className="card auth__card">
         <div className="kicker">{isSignup ? "Create account" : "Welcome back"}</div>
-        <h2>{isSignup ? "Join the demo." : "Sign in."}</h2>
+        <h2>{isSignup ? "Start your care journey." : "Sign in to MedSaarthi."}</h2>
         <p style={{ color: "var(--muted)", fontSize: 14, margin: 0 }}>
           {isSignup
-            ? "One account, synced live across every tab."
-            : "Pick up right where the team left off."}
+            ? "One account keeps your estimates, comparisons and care plans synced live."
+            : "Your estimates, comparisons and care plans are waiting."}
         </p>
 
         <form onSubmit={submit}>
           {isSignup && (
             <div className="field">
               <label htmlFor="name">Name</label>
-              <input id="name" value={form.name} onChange={set("name")} placeholder="Lokesh Suryawanshi" autoComplete="name" required />
+              <input id="name" value={form.name} onChange={set("name")} placeholder="Your full name" autoComplete="name" required />
             </div>
           )}
 
           <div className="field">
             <label htmlFor="email">Email</label>
-            <input id="email" type="email" value={form.email} onChange={set("email")} placeholder="you@team.dev" autoComplete="email" required />
+            <input id="email" type="email" value={form.email} onChange={set("email")} placeholder="you@example.in" autoComplete="email" required />
           </div>
 
           <div className="field">
@@ -64,6 +73,23 @@ export default function Auth() {
             {busy ? "Working…" : isSignup ? "Create account" : "Sign in"}
           </button>
         </form>
+
+        {!isSignup && (
+          <div className="demo-creds">
+            <span className="kicker">Demo logins</span>
+            <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+              <button type="button" className="btn" style={{ flex: 1, justifyContent: "center", padding: "8px 10px", fontSize: 12 }} onClick={() => fillDemo("patient")}>
+                Patient demo
+              </button>
+              <button type="button" className="btn" style={{ flex: 1, justifyContent: "center", padding: "8px 10px", fontSize: 12 }} onClick={() => fillDemo("admin")}>
+                Admin demo
+              </button>
+            </div>
+            <p className="mono" style={{ fontSize: 10, color: "var(--muted)", margin: "8px 0 0" }}>
+              patient: riya@demo.in / demo123 · admin: admin@medsaarthi.in / admin123
+            </p>
+          </div>
+        )}
 
         <div className="auth__switch">
           {isSignup ? (

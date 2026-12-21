@@ -1,6 +1,7 @@
-node_modules
-dist
+node_modules/
 .env
-.env.local
-*.log
+dist/
+build/
 .DS_Store
+*.log
+logo (2).png

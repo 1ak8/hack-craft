@@ -1,0 +1,176 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { 
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color-scheme: light;
+}
+
+.font-display {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+}
+
+.font-brand {
+  font-family: 'Outfit', sans-serif !important;
+  letter-spacing: -0.03em;
+}
+
+.font-heading {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+  letter-spacing: -0.02em;
+}
+
+body { 
+  margin: 0; 
+  background: #f8fafc; 
+  color: #0f172a; 
+  -webkit-font-smoothing: antialiased; 
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none; 
+}
+
+/* Precision scrollbar */
+::-webkit-scrollbar { 
+  width: 6px; 
+  height: 6px; 
+}
+::-webkit-scrollbar-track { 
+  background: transparent; 
+}
+::-webkit-scrollbar-thumb { 
+  background: #cbd5e1; 
+  border-radius: 9999px; 
+}
+::-webkit-scrollbar-thumb:hover { 
+  background: #94a3b8; 
+}
+
+/* Material Symbols */
+.material-symbols-outlined { 
+  font-family: 'Material Symbols Outlined' !important; 
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; 
+  vertical-align: middle; 
+  translate: no !important;
+}
+.material-symbols-outlined.fill { 
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; 
+}
+
+/* Micro Animations */
+@keyframes fadeIn { 
+  from { opacity: 0; transform: translateY(6px); } 
+  to { opacity: 1; transform: translateY(0); } 
+}
+.animate-fadeIn { 
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+}
+
+@keyframes formMorphIn { 
+  from { opacity: 0; transform: scale(0.96) translateY(8px); filter: blur(3px); } 
+  to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); } 
+}
+.animate-form-morph { 
+  animation: formMorphIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+}
+
+.form-height-guard { 
+  min-height: 280px; 
+}
+
+.form-card-register { 
+  width: 100%; 
+  max-width: 540px !important; 
+  transition: max-width 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease; 
+}
+
+.form-card-login { 
+  width: 100%; 
+  max-width: 440px; 
+  transition: max-width 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease; 
+}
+
+/* Scrollbar Hide Utility */
+.scrollbar-hide::-webkit-scrollbar { 
+  display: none; 
+}
+.scrollbar-hide { 
+  -ms-overflow-style: none; 
+  scrollbar-width: none; 
+}
+
+/* Next-Level Glassmorphic & Clinical UI Tokens */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+}
+
+.glass-nav {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Card hover lift effect */
+.card-lift {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+}
+.card-lift:hover {
+  transform: translateY(-3px);
+}
+
+/* Google Translate Frame clean-up: completely eliminate top bar & banner */
+.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame,
+iframe.skiptranslate,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.skiptranslate:not(.allow-translate) {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  height: 0 !important;
+  width: 0 !important;
+  position: absolute !important;
+  top: -9999px !important;
+  left: -9999px !important;
+  z-index: -9999 !important;
+}
+
+body {
+  top: 0px !important;
+  position: static !important;
+}
+
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#google_translate_element {
+  position: absolute !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
