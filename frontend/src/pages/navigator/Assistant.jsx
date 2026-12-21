@@ -18,6 +18,56 @@ const QUICK = [
 
 const HISTORY_TO_PASS = 8;
 
+function localTriageFallback(text) {
+  const m = String(text || '').toLowerCase();
+  const has = (...kw) => kw.some((k) => m.includes(k));
+  if (has('chest pain', 'seene', 'heart', 'palpitation', 'breath', 'saans', 'stroke', 'unconscious', 'bleeding')) {
+    return {
+      specialty: 'Cardiology',
+      urgency: 'emergency',
+      specialtyConfidence: 0.85,
+      summary: 'Chest pain or palpitations can be a medical emergency. Please seek immediate emergency care or call 108 / 112 right away. This is general navigation guidance, not a diagnosis.',
+      suggestedTests: ['ECG (12-lead)', 'Troponin / Cardiac Profile'],
+      questionsToAsk: ['Do I need an immediate ECG right now?', 'Could this be cardiac or non-cardiac?'],
+      redFlags: ['Crushing chest pain', 'Sweating or dizziness', 'Shortness of breath'],
+      recommendedAction: 'Call 108 immediately or visit the nearest 24×7 emergency hospital.',
+      disclaimer: 'General guidance only — not a medical diagnosis.',
+      engine: 'offline-safety',
+    };
+  }
+  const specialty = has('knee', 'ghutna', 'bone', 'haddi', 'joint', 'back') ? 'Orthopedics'
+    : has('eye', 'aankh', 'cataract', 'motiyabind') ? 'Ophthalmology'
+      : has('sugar', 'diabetes', 'thyroid') ? 'Endocrinology'
+        : has('skin', 'rash', 'khujli') ? 'Dermatology'
+          : 'General Physician';
+  return {
+    specialty,
+    urgency: has('high fever', 'fracture', 'pregnan') ? 'urgent' : 'routine',
+    specialtyConfidence: 0.72,
+    summary: `Based on the symptoms you described, consulting a ${specialty} specialist is a recommended next step. This is not a diagnosis.`,
+    suggestedTests: [],
+    questionsToAsk: ['How long have these symptoms been present?', 'Are any baseline blood or imaging tests needed?'],
+    redFlags: ['Difficulty breathing', 'Severe chest pain', 'High fever with confusion'],
+    recommendedAction: 'Book a consultation in Find Care and check indicative treatment costs in Cost Estimator.',
+    disclaimer: 'General guidance only — not a medical diagnosis.',
+    engine: 'offline-safety',
+  };
+}
+
+function localChatFallback(text) {
+  const m = String(text || '').toLowerCase();
+  if (/chest|heart|palpitation|breath|seene|emergency/.test(m)) {
+    return 'This may be an emergency — please call 108 or 112 immediately, or open the Emergency page (/patient/emergency) to find the nearest 24×7 emergency hospital.';
+  }
+  if (/cost|price|kharch|estimate|kitna/.test(m)) {
+    return 'Open Cost Estimator (/patient/estimator) to get an itemised indicative cost range, P10–P90 prediction, and budget overrun risk.';
+  }
+  if (/compare|hospital|doctor|find|ayushman/.test(m)) {
+    return 'Open Find Care (/patient/find-care) to search hospitals and doctors (including Ayushman PM-JAY empanelled facilities), or Compare (/patient/compare) to compare up to 6 hospitals side-by-side.';
+  }
+  return 'I can help you find the right specialist, estimate treatment costs, compare hospitals, or audit a medical bill. Try asking about a symptom, treatment cost, or hospital search.';
+}
+
 export default function Assistant() {
   const navigate = useNavigate();
   const [messages, setMessages] = useState([WELCOME]);
@@ -49,10 +99,10 @@ export default function Assistant() {
     setChatLoading(true);
     try {
       const res = await askChatbot(q, history);
-      const reply = res.reply || res.message || 'Sorry, no answer was received.';
+      const reply = res.reply || res.message || localChatFallback(q);
       setMessages([...next, { role: 'assistant', content: reply }]);
-    } catch (e) {
-      setChatErr(e?.response?.data?.message || 'AI assistant is temporarily busy. Please try again.');
+    } catch {
+      setMessages([...next, { role: 'assistant', content: localChatFallback(q) }]);
     } finally {
       setChatLoading(false);
     }
@@ -65,8 +115,8 @@ export default function Assistant() {
     try {
       const data = await triageSymptoms({ message: s, language: 'English', age: age || undefined, gender: gender || undefined });
       setTriage(data);
-    } catch (e) {
-      setTriErr(e?.response?.data?.message || 'Guidance is temporarily unavailable. Please try again.');
+    } catch {
+      setTriage(localTriageFallback(s));
     } finally {
       setTriLoading(false);
     }

@@ -7,20 +7,18 @@ const API_KEY = () => process.env.GEMINI_API_KEY;
 
 const CANDIDATE_MODELS = () => {
   const list = [
-    'gemini-3-flash-preview',
     process.env.GEMINI_MODEL,
-    'gemini-3.1-flash-lite',
-    'gemini-flash-latest',
-    'gemini-3.5-flash',
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-2.0-flash',
   ].filter(Boolean);
-  return Array.from(new Set(list));
+  return Array.from(new Set(list)).slice(0, 3);
 };
 
 let preferredModel = null;
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const RETRYABLE = new Set([404, 429, 500, 502, 503, 504]);
-const TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 14000;
+const TIMEOUT_MS = Math.min(8000, Number(process.env.GEMINI_TIMEOUT_MS) || 6500);
 
 async function callModel(model, payload) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY()}`;
@@ -96,21 +94,18 @@ async function generate({ prompt, system, json = false, image = null, temperatur
   const ordered = preferredModel ? [preferredModel, ...candidates.filter((m) => m !== preferredModel)] : candidates;
   let lastErr = null;
 
-  for (let round = 0; round < 2; round += 1) {
-    for (const model of ordered) {
-      const t0 = Date.now();
-      try {
-        const text = await callModel(model, payload);
-        preferredModel = model;
-        if (process.env.AI_DEBUG) console.log(`[ai] ${model} ok in ${Date.now() - t0}ms`);
-        return { text, model };
-      } catch (e) {
-        if (process.env.AI_DEBUG) console.log(`[ai] round ${round + 1} ${model} failed in ${Date.now() - t0}ms: ${e.status} ${e.message}`);
-        lastErr = e;
-        if (!RETRYABLE.has(e.status)) { round = 99; break; }
-      }
+  for (const model of ordered) {
+    const t0 = Date.now();
+    try {
+      const text = await callModel(model, payload);
+      preferredModel = model;
+      if (process.env.AI_DEBUG) console.log(`[ai] ${model} ok in ${Date.now() - t0}ms`);
+      return { text, model };
+    } catch (e) {
+      if (process.env.AI_DEBUG) console.log(`[ai] ${model} failed in ${Date.now() - t0}ms: ${e.status} ${e.message}`);
+      lastErr = e;
+      if (!RETRYABLE.has(e.status)) break;
     }
-    if (round < 1) await sleep(500 + round * 400);
   }
   throw lastErr || new Error('AI service unavailable');
 }

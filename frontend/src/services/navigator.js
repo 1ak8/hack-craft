@@ -34,9 +34,9 @@ export const compareHospitals = (body) => api.post('/navigator/compare', body).t
 export const predictCost = (body) => api.post('/navigator/predict', body).then((r) => r.data.data);
 export const getEmergency = (params = {}) => api.get('/navigator/emergency', { params, ...fresh }).then((r) => r.data);
 export const getNearbyOsm = (params) => api.get('/navigator/nearby-osm', { params, ...fresh, timeout: 25000 }).then((r) => r.data.data);
-export const triageSymptoms = (body) => api.post('/navigator/assistant/triage', body).then((r) => r.data.data);
-export const verifyClaim = (text) => api.post('/navigator/verify', { text }).then((r) => r.data.data);
-export const askChatbot = (message, history = []) => api.post('/chatbot', { message, history }).then((r) => r.data);
+export const triageSymptoms = (body) => api.post('/navigator/assistant/triage', body, { timeout: 25000 }).then((r) => r.data.data);
+export const verifyClaim = (text) => api.post('/navigator/verify', { text }, { timeout: 25000 }).then((r) => r.data.data);
+export const askChatbot = (message, history = []) => api.post('/chatbot', { message, history }, { timeout: 25000 }).then((r) => r.data);
 
 /* ----------------------- ML2 / ML3 / ML4 / ML5 ----------------------- */
 export const assessBudgetRisk = (body) => api.post('/navigator/budget-risk', body).then((r) => r.data.data);
