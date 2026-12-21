@@ -106,6 +106,7 @@ export default function Login() {
 
   const ROLE_CREDS = {
     patient: { email: 'patient@test.com', pass: '123456' },
+    health_worker: { email: 'asha@test.com', pass: '123456' },
     doctor: { email: 'doctor@test.com', pass: '123456' },
     admin: { email: 'admin@test.com', pass: '123456' },
   };
@@ -158,7 +159,7 @@ export default function Login() {
   };
 
   return (
-    <div className="bg-slate-50 text-slate-800 min-h-[100dvh] w-full flex flex-col justify-between relative overflow-x-hidden selection:bg-teal-100 selection:text-teal-900">
+    <div className="bg-slate-50 text-slate-800 min-h-[100dvh] w-full lg:h-screen lg:max-h-screen flex flex-col justify-between relative overflow-x-hidden overflow-y-auto lg:overflow-hidden selection:bg-teal-100 selection:text-teal-900">
       {/* Precision Ambient Light Fields */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="absolute -top-32 -left-32 w-[520px] h-[520px] bg-teal-200/30 rounded-full blur-[100px]"></div>
@@ -204,74 +205,37 @@ export default function Login() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
               </span>
-              <span>AI-Powered Healthcare Navigator • Built for Tier 2 &amp; 3 India</span>
+              <span>राष्ट्रीय स्वास्थ्य मिशन • Ayushman Bharat Digital Mission (ABDM)</span>
             </div>
 
             <div>
               <h1 className="font-heading text-3xl sm:text-4xl lg:text-[44px] font-black text-slate-900 tracking-tight leading-[1.14]">
-                Right Care. Right Price. <br />
-                <span className="bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 bg-clip-text text-transparent">Har Indian Ke Liye.</span>
+                Next-Gen Healthcare For <br />
+                <span className="bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 bg-clip-text text-transparent">Every Indian Citizen.</span>
               </h1>
               <p className="text-slate-600 text-sm sm:text-base lg:text-lg mt-2 font-medium leading-relaxed max-w-xl">
-                Treatment ka kharcha pehle se jaanein, paas ke hospitals ko cost aur quality par compare karein, reports ko simple language me samjhein aur bill/claim fraud pakdein — sab AI ki madad se, aapke budget ke hisaab se.
+                {t('authDesc')}
               </p>
             </div>
 
-            {/* Hero Visual + live navigator HUD */}
+            {/* High-Tech Illustration & HUD Badge */}
             <div className="relative w-full max-w-xl bg-white p-2.5 rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/40 transition-all hover:shadow-xl group">
-              <div className="relative w-full h-[215px] sm:h-[255px] lg:h-[292px] rounded-2xl overflow-hidden bg-gradient-to-br from-teal-800 via-teal-600 to-emerald-500">
-                <div
-                  className="absolute inset-0 opacity-20"
-                  style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.9) 1px, transparent 1px)', backgroundSize: '20px 20px' }}
-                ></div>
-                <div className="absolute -top-20 -right-16 w-64 h-64 rounded-full bg-emerald-300/30 blur-3xl"></div>
-                <div className="absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-sky-300/25 blur-3xl"></div>
-
-                {/* Center pulse emblem (desktop/tablet) */}
-                <div className="hidden sm:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[62%] items-center justify-center">
-                  <span className="absolute w-40 h-40 rounded-full bg-white/10 animate-ping [animation-duration:3.2s]"></span>
-                  <span className="absolute w-28 h-28 rounded-full bg-white/15"></span>
-                  <span className="absolute w-20 h-20 rounded-full border-2 border-white/30"></span>
-                  <div className="relative w-14 h-14 rounded-2xl bg-white text-teal-700 shadow-xl flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
-                    <span className="material-symbols-outlined text-[30px]">local_hospital</span>
-                  </div>
-                  <span className="material-symbols-outlined absolute -top-3 -right-6 text-amber-300 text-[20px] drop-shadow">auto_awesome</span>
-                  <span className="material-symbols-outlined absolute -bottom-2 -left-7 text-emerald-200 text-[16px] drop-shadow">savings</span>
-                </div>
-
-                {/* Floating cost estimate card */}
-                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl px-3.5 py-2.5 shadow-lg max-w-[200px] sm:max-w-[215px]">
-                  <p className="text-[9px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[13px] text-teal-700">calculate</span> AI cost estimate
-                  </p>
-                  <p className="font-heading font-black text-base sm:text-lg text-slate-900 leading-tight mt-0.5">₹24,500 – ₹38,200</p>
-                  <p className="text-[9.5px] font-bold text-slate-500">Cataract surgery · Sitapur</p>
-                  <span className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[8.5px] font-black uppercase tracking-wider text-amber-800">
-                    <span className="material-symbols-outlined text-[11px]">info</span> Indicative only
-                  </span>
-                </div>
-
-                {/* Floating match score chip */}
-                <div className="absolute top-3 right-3 sm:top-4 sm:right-4 bg-white/95 backdrop-blur-md border border-teal-200 rounded-2xl px-3 py-2 shadow-lg hidden sm:flex items-center gap-2">
-                  <span className="w-8 h-8 rounded-xl bg-teal-700 text-white flex items-center justify-center text-[11px] font-black">86</span>
-                  <div>
-                    <p className="text-[10px] font-black text-slate-900 leading-tight">Best match for you</p>
-                    <p className="text-[9px] font-bold text-slate-500">Cost · Quality · Distance</p>
-                  </div>
-                </div>
+              <div className="w-full h-[180px] sm:h-[240px] lg:h-[280px] rounded-2xl overflow-hidden bg-gradient-to-br from-teal-50 via-sky-50 to-emerald-50 flex items-center justify-center relative">
+                <img src="/images/auth-hero.jpg" alt="SehatSaarthi Smart Healthcare Navigator" className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
               </div>
-
-              <div className="absolute bottom-4 left-4 right-4 sm:left-6 sm:right-6 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl px-4 py-2.5 shadow-md flex items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse ring-4 ring-emerald-100 shrink-0"></span>
-                  <div className="min-w-0">
-                    <span className="font-bold text-slate-900 block leading-tight truncate">Smart Navigator Active</span>
-                    <span className="text-[10px] text-slate-500 truncate block">54 hospitals · 128 doctors · 25 cities</span>
+              
+              <div className="absolute bottom-4 left-4 right-4 sm:left-6 sm:right-6 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl px-4 py-2.5 shadow-md flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse ring-4 ring-emerald-100"></span>
+                  <div>
+                    <span className="font-bold text-slate-900 block leading-tight">{t('liveClinics')}</span>
+                    <span className="text-[10px] text-slate-500">54 hospitals · 128 doctors · 25 cities</span>
                   </div>
                 </div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-bold border border-teal-200/80 shrink-0">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-bold border border-teal-200/80">
                   <span className="material-symbols-outlined text-[16px] text-teal-600">auto_awesome</span>
-                  <span className="text-[10px] sm:text-[11px]">Gemini AI + ML</span>
+                  <span>{t('abdmIntegrated')}</span>
                 </div>
               </div>
             </div>
@@ -279,16 +243,16 @@ export default function Login() {
             {/* Feature Pills */}
             <div className="grid grid-cols-3 gap-2.5 max-w-xl pt-1">
               <div className="flex items-center gap-2 p-2 rounded-xl bg-white/80 border border-slate-200 text-xs text-slate-700 font-semibold shadow-2xs">
-                <span className="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center material-symbols-outlined text-[17px] shrink-0">payments</span>
-                <span className="truncate">AI Cost Estimates</span>
+                <span className="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center material-symbols-outlined text-[17px] shrink-0">translate</span>
+                <span className="truncate">{t('languagesSupported')}</span>
               </div>
               <div className="flex items-center gap-2 p-2 rounded-xl bg-white/80 border border-slate-200 text-xs text-slate-700 font-semibold shadow-2xs">
-                <span className="w-7 h-7 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center material-symbols-outlined text-[17px] shrink-0">compare_arrows</span>
-                <span className="truncate">Compare Hospitals</span>
+                <span className="w-7 h-7 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center material-symbols-outlined text-[17px] shrink-0">wifi_tethering</span>
+                <span className="truncate">{t('lowNetworkReady')}</span>
               </div>
               <div className="flex items-center gap-2 p-2 rounded-xl bg-white/80 border border-slate-200 text-xs text-slate-700 font-semibold shadow-2xs">
-                <span className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center material-symbols-outlined text-[17px] shrink-0">shield_person</span>
-                <span className="truncate">Privacy-First</span>
+                <span className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center material-symbols-outlined text-[17px] shrink-0">lock</span>
+                <span className="truncate">{t('encrypted')}</span>
               </div>
             </div>
           </div>
@@ -297,18 +261,14 @@ export default function Login() {
           <div className="lg:col-span-5 w-full flex justify-center">
             <div className={`w-full bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-7 shadow-2xl shadow-slate-300/50 backdrop-blur-xl ${tab === 'register' ? 'form-card-register' : 'form-card-login'}`}>
               
-              {/* Card Header with Navigator Badge */}
+              {/* Card Header with ABDM Badge */}
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="font-heading text-2xl font-black text-slate-900 tracking-tight">
-                    {tab === 'register' ? t('createAccountTitle') : t('citizenAccess')}
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5 font-medium">
-                    {tab === 'register' ? t('createAccountSubtitle') : t('enterCredentials')}
-                  </p>
+                  <h2 className="font-heading text-2xl font-black text-slate-900 tracking-tight">{t('citizenAccess')}</h2>
+                  <p className="text-xs text-slate-500 mt-0.5 font-medium">{t('enterCredentials')}</p>
                 </div>
                 <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center border border-teal-200/80 shadow-2xs shrink-0">
-                  <span className="material-symbols-outlined text-[22px]">{tab === 'register' ? 'person_add' : 'health_and_safety'}</span>
+                  <span className="material-symbols-outlined text-[22px]">shield_person</span>
                 </div>
               </div>
 
@@ -341,23 +301,17 @@ export default function Login() {
                         key={r.key} 
                         onClick={() => handleRoleSelect(r.key)} 
                         type="button"
-                        title={r.subtitle}
-                        className={`flex flex-col items-center justify-center gap-1 py-2 px-1.5 rounded-xl transition-all cursor-pointer ${
+                        className={`flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer ${
                           role === r.key 
                             ? 'bg-gradient-to-b from-teal-600 to-teal-700 text-white shadow-sm shadow-teal-700/20 scale-[1.02]' 
                             : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-[18px]">{r.icon}</span>
-                        <span className="text-[11px] font-extrabold leading-none">{r.label}</span>
-                        <span className={`text-[8.5px] font-bold leading-tight text-center ${role === r.key ? 'text-teal-100' : 'text-slate-400'}`}>{r.subtitle}</span>
+                        <span className="material-symbols-outlined text-[17px]">{r.icon}</span>
+                        <span className="truncate text-[10px]">{r.label}</span>
                       </button>
                     ))}
                   </div>
-                  <p className="mt-2 flex items-center gap-1.5 text-[10.5px] font-semibold text-slate-500">
-                    <span className="material-symbols-outlined text-[14px] text-teal-600">info</span>
-                    Demo account auto-filled · Password <span className="font-mono font-black text-slate-700">123456</span>
-                  </p>
                 </div>
               )}
 
