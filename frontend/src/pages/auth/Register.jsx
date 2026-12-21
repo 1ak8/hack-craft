@@ -45,10 +45,10 @@ export default function Register() {
             <div className="flex items-center gap-2">
               <span className="font-brand font-black text-slate-900 tracking-tight text-xl sm:text-2xl leading-none notranslate" translate="no">SehatSaarthi</span>
               <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 hidden sm:inline">
-                ABDM Grid
+                National Navigator
               </span>
             </div>
-            <p className="text-[11px] sm:text-xs text-slate-500 font-medium tracking-tight mt-0.5">National Tele-Health Initiative</p>
+            <p className="text-[11px] sm:text-xs text-slate-500 font-medium tracking-tight mt-0.5">Smart Healthcare Navigator &amp; Cost Optimizer</p>
           </div>
         </Link>
 
@@ -69,7 +69,7 @@ export default function Register() {
               <span className="material-symbols-outlined text-[26px]">how_to_reg</span>
             </div>
             <div>
-              <h2 className="font-heading text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Create Health ID</h2>
+              <h2 className="font-heading text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Create Your Account</h2>
               <p className="text-xs text-slate-500 mt-0.5 font-medium">Join SehatSaarthi — Smart Healthcare Navigator &amp; Cost Optimizer</p>
             </div>
           </div>
@@ -148,8 +148,8 @@ export default function Register() {
                   value={form.role} 
                   onChange={e => set('role', e.target.value)}
                 >
-                  <option value="patient">Patient (Citizen)</option>
-                  <option value="doctor">Doctor (Navigator Panel)</option>
+                  <option value="patient">Patient</option>
+                  <option value="doctor">Doctor (Appointments &amp; Profile)</option>
                   <option value="admin">Administrator (Cost Intelligence)</option>
                 </select>
               </div>
@@ -176,7 +176,7 @@ export default function Register() {
               {loading ? (
                 <>
                   <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
-                  <span>Generating ABHA Health Record...</span>
+                  <span>Creating Account...</span>
                 </>
               ) : (
                 <>

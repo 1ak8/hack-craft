@@ -49,33 +49,35 @@ const sharedEn = {
   "logout": "Logout",
   "emergency": "Emergency 108",
   "govtPortal": "Govt Portal",
-  "nationalTeleHealth": "National Tele-Health Initiative",
+  "nationalTeleHealth": "Smart Healthcare Navigator & Cost Optimizer",
   "accessibleHealthcare": "Accessible Healthcare for",
   "everyCitizen": "Every Citizen.",
-  "authDesc": "Tele-health, prescriptions & primary care — connecting rural India to verified doctors.",
-  "liveClinics": "Live Panchayat Tele-Clinics Active",
-  "abdmIntegrated": "ABDM Integrated",
-  "languagesSupported": "22 Languages",
-  "lowNetworkReady": "Low 2G/3G Ready",
-  "encrypted": "256-Bit Encrypted",
-  "citizenAccess": "Portal Access",
-  "enterCredentials": "Enter credentials to access your portal",
+  "authDesc": "Know treatment costs upfront, compare nearby hospitals on cost & quality, understand reports in simple language and catch bill/claim fraud — with AI, within your budget.",
+  "liveClinics": "Smart Navigator Active",
+  "abdmIntegrated": "Gemini AI + ML",
+  "languagesSupported": "AI Cost Estimates",
+  "lowNetworkReady": "Compare Hospitals",
+  "encrypted": "Privacy-First",
+  "citizenAccess": "Welcome Back",
+  "enterCredentials": "Sign in to estimate costs, compare hospitals & navigate care",
+  "createAccountTitle": "Create Your Account",
+  "createAccountSubtitle": "Set up your profile to start navigating care & costs",
   "signIn": "Sign In",
-  "newCitizen": "New Citizen",
-  "selectPortal": "Select Portal",
+  "newCitizen": "Create Account",
+  "selectPortal": "Continue As",
   "emailMobile": "Email / Mobile Number",
-  "passwordPin": "Password / Security PIN",
+  "passwordPin": "Password",
   "rememberMe": "Remember me",
   "forgotPassword": "Forgot password?",
-  "authenticating": "Authenticating...",
-  "signInBtn": "Sign In to Portal",
+  "authenticating": "Signing in...",
+  "signInBtn": "Sign In to SehatSaarthi",
   "password": "Password",
   "role": "Role",
   "gender": "Gender",
   "creatingAccount": "Creating Account...",
   "createAccount": "Create Account",
-  "needHelp": "Need help logging in?",
-  "helpDesc": "Call Toll-Free 104 for Tele-Health or visit your nearest CSC Gram Center."
+  "needHelp": "Demo accounts & help",
+  "helpDesc": "Patient: patient@test.com · Doctor: doctor@test.com · Admin: admin@test.com — password 123456. Estimates are indicative only, not medical advice."
 };
 
 const sharedHi = {
@@ -126,33 +128,35 @@ const sharedHi = {
   "logout": "लॉग आउट",
   "emergency": "आपातकालीन 108",
   "govtPortal": "सरकारी पोर्टल",
-  "nationalTeleHealth": "राष्ट्रीय टेली-स्वास्थ्य पहल",
+  "nationalTeleHealth": "स्मार्ट हेल्थकेयर नेविगेटर और कॉस्ट ऑप्टिमाइज़र",
   "accessibleHealthcare": "सुलभ स्वास्थ्य सेवा",
   "everyCitizen": "हर नागरिक के लिए।",
-  "authDesc": "टेली-हेल्थ, नुस्खे और प्राथमिक देखभाल — ग्रामीण भारत को सत्यापित डॉक्टरों से जोड़ना।",
-  "liveClinics": "लाइव पंचायत टेली-क्लिनिक सक्रिय",
-  "abdmIntegrated": "ABDM एकीकृत",
-  "languagesSupported": "22 भाषाएं",
-  "lowNetworkReady": "धीमे नेटवर्क (2G/3G) पर उपलब्ध",
-  "encrypted": "256-Bit एन्क्रिप्टेड",
-  "citizenAccess": "पोर्टल एक्सेस",
-  "enterCredentials": "अपने पोर्टल तक पहुंचने के लिए क्रेडेंशियल दर्ज करें",
+  "authDesc": "इलाज का खर्चा पहले से जानें, आसपास के अस्पतालों को कीमत और गुणवत्ता पर तुलना करें, रिपोर्ट आसान भाषा में समझें और बिल/क्लेम फ्रॉड पकड़ें — AI की मदद से, अपने बजट के हिसाब से।",
+  "liveClinics": "स्मार्ट नेविगेटर सक्रिय",
+  "abdmIntegrated": "Gemini AI + ML",
+  "languagesSupported": "AI खर्च अनुमान",
+  "lowNetworkReady": "अस्पताल तुलना",
+  "encrypted": "प्राइवेसी-फर्स्ट",
+  "citizenAccess": "वापसी पर स्वागत है",
+  "enterCredentials": "खर्च का अनुमान लगाने, अस्पताल तुलना करने और इलाज का रास्ता खोजने के लिए साइन इन करें",
+  "createAccountTitle": "अपना खाता बनाएं",
+  "createAccountSubtitle": "इलाज और खर्च की जानकारी शुरू करने के लिए प्रोफ़ाइल सेट करें",
   "signIn": "साइन इन",
-  "newCitizen": "नया नागरिक",
-  "selectPortal": "पोर्टल चुनें",
+  "newCitizen": "खाता बनाएं",
+  "selectPortal": "इस रूप में जारी रखें",
   "emailMobile": "ईमेल / मोबाइल नंबर",
-  "passwordPin": "पासवर्ड / सुरक्षा पिन",
+  "passwordPin": "पासवर्ड",
   "rememberMe": "मुझे याद रखें",
   "forgotPassword": "पासवर्ड भूल गए?",
-  "authenticating": "प्रमाणीकरण हो रहा है...",
-  "signInBtn": "पोर्टल में साइन इन करें",
+  "authenticating": "साइन इन हो रहा है...",
+  "signInBtn": "SehatSaarthi में साइन इन करें",
   "password": "पासवर्ड",
   "role": "भूमिका",
   "gender": "लिंग",
   "creatingAccount": "खाता बनाया जा रहा है...",
   "createAccount": "खाता बनाएं",
-  "needHelp": "लॉग इन करने में सहायता चाहिए?",
-  "helpDesc": "टेली-स्वास्थ्य के लिए टोल-फ्री 104 पर कॉल करें या अपने नजदीकी CSC ग्राम केंद्र पर जाएं।"
+  "needHelp": "डेमो खाते और सहायता",
+  "helpDesc": "मरीज़: patient@test.com · डॉक्टर: doctor@test.com · एडमिन: admin@test.com — पासवर्ड 123456। अनुमान केवल सांकेतिक हैं, चिकित्सा सलाह नहीं।"
 };
 
 // Bengali (বাংলা)
@@ -173,8 +177,8 @@ const sharedBn = {
   "villageHealthCamp": "গ্রাম স্বাস্থ্য শিবির",
   "villageAshaCompanion": "গ্রাম আশা কর্মী",
   "signIn": "সাইন ইন",
-  "newCitizen": "নতুন নাগরিক",
-  "signInBtn": "পোর্টালে সাইন ইন করুন",
+  "newCitizen": "অ্যাকাউন্ট তৈরি করুন",
+  "signInBtn": "সাইন ইন করুন",
   "emergency": "জরুরি ১০৮"
 };
 
@@ -196,8 +200,8 @@ const sharedMr = {
   "villageHealthCamp": "गाव आरोग्य शिबिर",
   "villageAshaCompanion": "गाव आशा मदतनीस",
   "signIn": "साइन इन",
-  "newCitizen": "नवीन नागरिक",
-  "signInBtn": "पोर्टलवर साइन इन करा",
+  "newCitizen": "खाते तयार करा",
+  "signInBtn": "साइन इन करा",
   "emergency": "आपत्कालीन १०८"
 };
 
@@ -219,8 +223,8 @@ const sharedTe = {
   "villageHealthCamp": "గ్రామ ఆరోగ్య శిబిరం",
   "villageAshaCompanion": "గ్రామ ఆశా సహచరుడు",
   "signIn": "సైన్ ఇన్",
-  "newCitizen": "కొత్త పౌరుడు",
-  "signInBtn": "పోర్టల్‌లోకి సైన్ ఇన్ చేయండి",
+  "newCitizen": "ఖాతా సృష్టించండి",
+  "signInBtn": "సైన్ ఇన్ చేయండి",
   "emergency": "అత్యవసర 108"
 };
 
@@ -242,8 +246,8 @@ const sharedTa = {
   "villageHealthCamp": "கிராம சுகாதார முகாம்",
   "villageAshaCompanion": "கிராம ஆஷா உதவியாளர்",
   "signIn": "உள்நுழைக",
-  "newCitizen": "புதிய குடிமகன்",
-  "signInBtn": "போர்ட்டலில் உள்நுழைக",
+  "newCitizen": "கணக்கை உருவாக்குங்கள்",
+  "signInBtn": "உள்நுழைக",
   "emergency": "அவசர 108"
 };
 
@@ -265,8 +269,8 @@ const sharedGu = {
   "villageHealthCamp": "ગ્રામ્ય આરોગ્ય કેમ્પ",
   "villageAshaCompanion": "ગામ આશા સહાયક",
   "signIn": "સાઇન ઇન",
-  "newCitizen": "નવા નાગરિક",
-  "signInBtn": "પોર્ટલમાં સાઇન ઇન કરો",
+  "newCitizen": "ખાતું બનાવો",
+  "signInBtn": "સાઇન ઇન કરો",
   "emergency": "ઇમરજન્સી 108"
 };
 
@@ -288,8 +292,8 @@ const sharedKn = {
   "villageHealthCamp": "ಗ್ರಾಮ ಆರೋಗ್ಯ ಶಿಬಿರ",
   "villageAshaCompanion": "ಗ್ರಾಮ ಆಶಾ ಕಾರ್ಯಕರ್ತೆ",
   "signIn": "ಸೈನ್ ಇನ್",
-  "newCitizen": "ಹೊಸ ನಾಗರಿಕ",
-  "signInBtn": "ಪೋರ್ಟಲ್‌ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ",
+  "newCitizen": "ಖಾತೆ ರಚಿಸಿ",
+  "signInBtn": "ಸೈನ್ ಇನ್ ಮಾಡಿ",
   "emergency": "ತುರ್ತು 108"
 };
 
@@ -311,8 +315,8 @@ const sharedMl = {
   "villageHealthCamp": "ഗ്രാമ ആരോഗ്യ ക്യാമ്പ്",
   "villageAshaCompanion": "ഗ്രാമ ആശാ പ്രവർത്തക",
   "signIn": "സൈൻ ഇൻ",
-  "newCitizen": "പുതിയ പൗരൻ",
-  "signInBtn": "പോർട്ടലിലേക്ക് സൈൻ ഇൻ ചെയ്യുക",
+  "newCitizen": "അക്കൗണ്ട് സൃഷ്ടിക്കുക",
+  "signInBtn": "സൈൻ ഇൻ ചെയ്യുക",
   "emergency": "അടിയന്തരാവസ്ഥ 108"
 };
 
@@ -334,8 +338,8 @@ const sharedPa = {
   "villageHealthCamp": "ਪਿੰਡ ਸਿਹਤ ਕੈਂਪ",
   "villageAshaCompanion": "ਪਿੰਡ ਆਸ਼ਾ ਵਰਕਰ",
   "signIn": "ਸਾਈਨ ਇਨ",
-  "newCitizen": "ਨਵਾਂ ਨਾਗਰਿਕ",
-  "signInBtn": "ਪੋਰਟਲ ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰੋ",
+  "newCitizen": "ਖਾਤਾ ਬਣਾਓ",
+  "signInBtn": "ਸਾਈਨ ਇਨ ਕਰੋ",
   "emergency": "ਐਮਰਜੈਂਸੀ 108"
 };
 
@@ -357,8 +361,8 @@ const sharedOr = {
   "villageHealthCamp": "ଗ୍ରାମ ସ୍ୱାସ୍ଥ୍ୟ ଶିବିର",
   "villageAshaCompanion": "ଗ୍ରାମ ଆଶା ସାଥୀ",
   "signIn": "ସାଇନ ଇନ",
-  "newCitizen": "ନୂତନ ନାଗରିକ",
-  "signInBtn": "ପୋର୍ଟାଲରେ ସାଇନ ଇନ କରନ୍ତୁ",
+  "newCitizen": "ଖାତା ତିଆରି କରନ୍ତୁ",
+  "signInBtn": "ସାଇନ ଇନ କରନ୍ତୁ",
   "emergency": "ଜରୁରୀକାଳୀନ ୧୦୮"
 };
 
@@ -380,8 +384,8 @@ const sharedUr = {
   "villageHealthCamp": "گاؤں کا ہیلتھ کیمپ",
   "villageAshaCompanion": "گاؤں کی آشا ورکر",
   "signIn": "سائن ان",
-  "newCitizen": "نیا شہری",
-  "signInBtn": "پورٹل میں سائن ان کریں",
+  "newCitizen": "اکاؤنٹ بنائیں",
+  "signInBtn": "سائن ان کریں",
   "emergency": "ایمرجنسی 108"
 };
 
@@ -403,8 +407,8 @@ const sharedAs = {
   "villageHealthCamp": "গাঁও স্বাস্থ্য শিবিৰ",
   "villageAshaCompanion": "গাঁও আশা কৰ্মী",
   "signIn": "ছাইন ইন",
-  "newCitizen": "নতুন নাগৰিক",
-  "signInBtn": "পৰ্টেলত ছাইন ইন কৰক",
+  "newCitizen": "একাউন্ট সৃষ্টি কৰক",
+  "signInBtn": "ছাইন ইন কৰক",
   "emergency": "জৰুৰীকালীন ১০৮"
 };
 
